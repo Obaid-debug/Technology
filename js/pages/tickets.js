@@ -4,11 +4,11 @@
 (function () {
   const Pages = window.Pages = window.Pages || {};
 
-  /* ---------- HPSM ---------- */
+  /* ---------- ITSM ---------- */
   Pages.hpsm = function (page) {
     const state = { kind: 'Incidents', svc: '', status: 'all' };
     const out = h('div');
-    const titles = { Incidents: 'HPSM Incidents', Changes: 'HPSM Changes', Problems: 'HPSM Problems' };
+    const titles = { Incidents: 'ITSM Incidents', Changes: 'ITSM Changes', Problems: 'ITSM Problems' };
     page.appendChild(U.segTabs([{ id: 'Incidents', label: 'Incidents', icon: 'ticket' }, { id: 'Changes', label: 'Changes', icon: 'gitbranch' }, { id: 'Problems', label: 'Problems', icon: 'alert' }], 'Incidents', function (id) { state.kind = id; title.textContent = titles[id]; load(); }));
     page.appendChild(U.filterBar([
       U.select([{ value: '', label: 'All services' }].concat(['Service S-102', 'Service S-097', 'Service S-186', 'Service S-156', 'Service S-138', 'Service S-178'].map(function (s) { return { value: s, label: s }; })), { onChange: function (e) { state.svc = e.target.value; load(); } }),
@@ -28,23 +28,23 @@
       });
     }
     function detail(t) {
-      U.modal({ title: t.id, sub: t.service + ' · ' + t.status, body: h('div', { class: 'col gap-12' }, U.kv('Title', t.title), h('div', { class: 'form-grid c3' }, U.kv('Priority', t.priority), U.kv('Assignment group', t.group), U.kv('Opened', t.opened)), U.kv('Journal', '2026-09-09 08:42 — Ticket auto-classified by the Najm Technology portal (Service S-186 Login Failure workflow). Clarification requested from customer.')), footer: function (close) { return [U.btn('Close', { onClick: close }), U.btn('Open in HPSM', { cls: 'btn-primary', icon: 'external' })]; } });
+      U.modal({ title: t.id, sub: t.service + ' · ' + t.status, body: h('div', { class: 'col gap-12' }, U.kv('Title', t.title), h('div', { class: 'form-grid c3' }, U.kv('Priority', t.priority), U.kv('Assignment group', t.group), U.kv('Opened', t.opened)), U.kv('Journal', '2026-09-09 08:42 — Ticket auto-classified by the Najm Technology portal (Service S-186 Login Failure workflow). Clarification requested from customer.')), footer: function (close) { return [U.btn('Close', { onClick: close }), U.btn('Open in ITSM', { cls: 'btn-primary', icon: 'external' })]; } });
     }
   };
 
-  /* ---------- Jira ---------- */
+  /* ---------- Work Tracker ---------- */
   Pages.jira = function (page) {
     const state = { group: 'sup_app', status: 'In Progress' };
     const holder = h('div');
     page.appendChild(U.filterBar([U.select(['sup_app', 'helpdesk', 'opm_l1', 'platform'], { onChange: function (e) { state.group = e.target.value; render(); } }), U.select(['In Progress', 'To Do', 'Done', 'All'], { onChange: function (e) { state.status = e.target.value; render(); } })]));
     const sub = h('div', { class: 'sub' });
-    const c = h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'card-title' }, U.iconTile('zap', '', 15), h('div', null, h('h3', null, 'Jira Issues'), sub))), h('div', { class: 'card-b flush' }, holder));
+    const c = h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('div', { class: 'card-title' }, U.iconTile('zap', '', 15), h('div', null, h('h3', null, 'Work Items'), sub))), h('div', { class: 'card-b flush' }, holder));
     page.appendChild(c);
     function render() {
       U.loading(holder, 500, function () {
         const rows = DATA.jira.filter(function (j) { return state.status === 'All' || j.status === state.status; });
         sub.textContent = 'Showing ' + rows.length + ' of ' + rows.length + ' issues';
-        return U.table([{ key: 'key', label: 'Key', render: function (j) { return h('a', { class: 'link mono row gap-4', href: '#', onClick: function (e) { e.preventDefault(); U.toast('Opening ' + j.key + ' in Jira'); } }, j.key, U.ic('external', 11)); } }, { key: 'summary', label: 'Summary' }, { key: 'status', label: 'Status', render: function (j) { return U.pill(j.status, j.status === 'Done' ? 'green' : j.status === 'To Do' ? 'slate' : 'blue'); } }, { key: 'priority', label: 'Priority', render: function (j) { return U.pill(j.priority, j.priority === 'High' ? 'red' : j.priority === 'Medium' ? 'amber' : ''); } }, { key: 'sla', label: 'SLA remaining', sortable: true, render: function (j) { return h('span', { class: 'row gap-4 small' }, U.ic('clock', 12), j.sla); } }, { key: 'assignee', label: 'Assignee' }, { key: 'updated', label: 'Updated', cls: 'mono' }], rows, { cls: 'compact', emptyTitle: 'No issues', emptyDesc: 'No issues match the selected status.' });
+        return U.table([{ key: 'key', label: 'Key', render: function (j) { return h('a', { class: 'link mono row gap-4', href: '#', onClick: function (e) { e.preventDefault(); U.toast('Opening ' + j.key + ' in Work Tracker'); } }, j.key, U.ic('external', 11)); } }, { key: 'summary', label: 'Summary' }, { key: 'status', label: 'Status', render: function (j) { return U.pill(j.status, j.status === 'Done' ? 'green' : j.status === 'To Do' ? 'slate' : 'blue'); } }, { key: 'priority', label: 'Priority', render: function (j) { return U.pill(j.priority, j.priority === 'High' ? 'red' : j.priority === 'Medium' ? 'amber' : ''); } }, { key: 'sla', label: 'SLA remaining', sortable: true, render: function (j) { return h('span', { class: 'row gap-4 small' }, U.ic('clock', 12), j.sla); } }, { key: 'assignee', label: 'Assignee' }, { key: 'updated', label: 'Updated', cls: 'mono' }], rows, { cls: 'compact', emptyTitle: 'No issues', emptyDesc: 'No issues match the selected status.' });
       });
     }
     render();

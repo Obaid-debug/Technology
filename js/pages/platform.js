@@ -143,16 +143,16 @@
     render('inv');
   };
 
-  /* ---------- Device42 ---------- */
+  /* ---------- CMDB ---------- */
   Pages.device42 = function (page) {
     const results = h('div');
-    const input = U.input({ placeholder: 'Search Device42 (e.g., A490)…', icon: 'search', onInput: function () { btn.disabled = !input.input.value.trim(); }, onKeydown: function (e) { if (e.key === 'Enter' && input.input.value.trim()) search(); } });
+    const input = U.input({ placeholder: 'Search CMDB (e.g., A490)…', icon: 'search', onInput: function () { btn.disabled = !input.input.value.trim(); }, onKeydown: function (e) { if (e.key === 'Enter' && input.input.value.trim()) search(); } });
     const btn = U.btn('Search', { cls: 'btn-primary', disabled: true, onClick: search });
-    const c = U.card({ icon: 'harddrive', title: 'Device42 Search' });
+    const c = U.card({ icon: 'harddrive', title: 'CMDB Search' });
     c.body.appendChild(h('div', { class: 'filterbar', style: { marginBottom: '10px' } }, U.ic('filter', 15, 'lead'), input, btn));
     c.body.appendChild(h('div', { class: 'row wrap xs' }, h('span', { class: 'muted' }, 'Legend:'), U.pill('P = Production', 'blue'), U.pill('B = DR', 'blue'), U.pill('S = Staging', 'solid'), U.pill('T = Test', 'red'), U.pill('D = Development', 'slate')));
     c.body.appendChild(h('div', { class: 'mt-16' }, results));
-    results.appendChild(U.emptyState('harddrive', 'Enter a search term to query Device42', 'Once data is available it will appear here.'));
+    results.appendChild(U.emptyState('harddrive', 'Enter a search term to query CMDB', 'Once data is available it will appear here.'));
     page.appendChild(c);
     function search() {
       const q = input.input.value.trim().toUpperCase();
@@ -165,10 +165,10 @@
     }
   };
 
-  /* ---------- OCP Health ---------- */
+  /* ---------- Cluster Health ---------- */
   Pages['ocp-health'] = function (page) {
     const grid = h('div', { class: 'grid c2' });
-    const c = U.card({ title: 'OCP Cluster Health', icon: 'cloud', iconKind: 'red', actions: [U.select(['ocp-demo-01', 'stgocp4'], { style: { width: '130px', height: '30px' } }), U.btn('Refresh', { cls: 'btn-sm', icon: 'refresh', onClick: function () { U.loading(grid, 700, function () { renderNodes(); return null; }); } })] });
+    const c = U.card({ title: 'Cluster Health', icon: 'cloud', iconKind: 'red', actions: [U.select(['prod-cluster-01', 'stg-cluster-01'], { style: { width: '130px', height: '30px' } }), U.btn('Refresh', { cls: 'btn-sm', icon: 'refresh', onClick: function () { U.loading(grid, 700, function () { renderNodes(); return null; }); } })] });
     c.body.appendChild(U.kpis([{ label: 'TOTAL NODES', value: '81', icon: 'server' }, { label: 'READY NODES', value: '81 / 81', icon: 'circlecheck' }, { label: 'MASTER NODES', value: '3', icon: 'server' }], 3));
     c.body.appendChild(grid);
     page.appendChild(c);
@@ -200,7 +200,7 @@
       const sel = U.select([{ value: '', label: 'Select target application' }].concat(DATA.services.map(function (s) { return { value: s, label: s }; })), { onChange: function (e) { run.disabled = !e.target.value; } });
       const run = U.btn('Run Healing', { cls: 'btn-primary', icon: 'play', disabled: true, perm: 'action:run-automation', onClick: function () {
         const app = sel.value; run.disabled = true;
-        const steps = id === 'portal' ? ['Probing https://' + app.toLowerCase().replace(/[^a-z0-9]+/g, '') + '.example.com (HTTP 503)', 'Checking upstream pods on ocp-demo-01', 'Restarting pod ' + app.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-2 via AWX job #48211', 'Waiting for readiness probe', 'Portal responding HTTP 200 in 412 ms'] : id === 'cpu' ? ['Reading CPU on ' + app + ' hosts (94% avg)', 'Identifying top process: java (pid 21877)', 'Triggering thread dump + GC via AWX #48212', 'CPU back to 41%'] : id === 'ram' ? ['Reading memory on ' + app + ' hosts (91%)', 'Clearing page cache and restarting sidecar', 'Memory back to 62%'] : ['Scanning disks on ' + app + ' hosts (/var/log 93%)', 'Rotating and compressing logs older than 7 days', 'Freed 18.4 GB · /var/log at 47%'];
+        const steps = id === 'portal' ? ['Probing https://' + app.toLowerCase().replace(/[^a-z0-9]+/g, '') + '.example.com (HTTP 503)', 'Checking upstream pods on prod-cluster-01', 'Restarting pod ' + app.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-2 via Automation job #48211', 'Waiting for readiness probe', 'Portal responding HTTP 200 in 412 ms'] : id === 'cpu' ? ['Reading CPU on ' + app + ' hosts (94% avg)', 'Identifying top process: java (pid 21877)', 'Triggering thread dump + GC via Automation Engine #48212', 'CPU back to 41%'] : id === 'ram' ? ['Reading memory on ' + app + ' hosts (91%)', 'Clearing page cache and restarting sidecar', 'Memory back to 62%'] : ['Scanning disks on ' + app + ' hosts (/var/log 93%)', 'Rotating and compressing logs older than 7 days', 'Freed 18.4 GB · /var/log at 47%'];
         U.clear(result);
         const list = h('div', { class: 'col gap-8' }); result.appendChild(list);
         steps.forEach(function (s, i) { setTimeout(function () { list.appendChild(h('div', { class: 'step ' + (i === steps.length - 1 ? 'done' : 'done') }, h('span', { class: 'st' }, U.ic('check', 12)), s, h('span', { class: 'res' }, (0.4 + i * 0.7).toFixed(1) + ' s'))); if (i === steps.length - 1) { list.appendChild(h('div', { class: 'row mt-8' }, U.statusPill('Healthy'), h('span', { class: 'small' }, 'Healing completed for ' + app + ' · run summary saved'))); run.disabled = false; U.toast('Healing run completed'); } }, 700 * (i + 1)); });

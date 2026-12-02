@@ -4,12 +4,12 @@
 (function () {
   const Pages = window.Pages = window.Pages || {};
 
-  /* ---------- Kubecost ---------- */
+  /* ---------- Cost Engine ---------- */
   Pages.kubecost = function (page) {
     const runs = [];
-    page.appendChild(U.pageHeader({ icon: 'dollar', title: 'Kubecost — OpenShift Resource Rightsizer', desc: 'Select a cluster to start a rightsizing run. Every run is persisted in the database for trend analysis.', plain: true }));
-    let cluster = 'stgocp4';
-    page.appendChild(U.segTabs([{ id: 'stgocp4', label: 'STG (stgocp4)', icon: 'server' }, { id: 'ocp-demo-01', label: 'Production (ocp-demo-01)', icon: 'shield' }], 'stgocp4', function (id) { cluster = id; runId.value = cluster + '-api-dryrun-curl-test-' + U.rint(100, 999); }));
+    page.appendChild(U.pageHeader({ icon: 'dollar', title: 'Resource Rightsizer', desc: 'Select a cluster to start a rightsizing run. Every run is persisted in the database for trend analysis.', plain: true }));
+    let cluster = 'stg-cluster-01';
+    page.appendChild(U.segTabs([{ id: 'stg-cluster-01', label: 'STG (stg-cluster-01)', icon: 'server' }, { id: 'prod-cluster-01', label: 'Production (prod-cluster-01)', icon: 'shield' }], 'stg-cluster-01', function (id) { cluster = id; runId.value = cluster + '-api-dryrun-curl-test-' + U.rint(100, 999); }));
     const runId = U.input({ value: 'srv-031', cls: 'mono' });
     const f = { mode: U.select(['dry-run', 'apply']), lookback: U.select(['7', '14', '30', '60', '90'], { value: '30' }), inc: U.input({ value: 'apps-apx' }), exc: U.input({ placeholder: '(none)' }), req: U.input({ value: '20', type: 'number' }), lim: U.input({ value: '40', type: 'number' }), poll: U.input({ value: '120', type: 'number' }), max: U.input({ value: '240', type: 'number' }) };
     let dry = true, allowDec = false, reset = false;
@@ -34,7 +34,7 @@
     function start() {
       startBtn.disabled = true;
       const id = runId.value; const r = U.seeded(U.hash(id));
-      const steps = ['Connecting to Kubecost API on ' + cluster, 'Collecting ' + f.lookback.value + '-day usage for namespaces ' + (f.inc.value || '*'), 'Computing p95 request/limit recommendations (margins ' + f.req.value + '% / ' + f.lim.value + '%)', dry ? 'Dry run — generating diff only' : 'Applying resource patches via ArgoCD', 'Persisting checkpoint ' + id];
+      const steps = ['Connecting to the cost API on ' + cluster, 'Collecting ' + f.lookback.value + '-day usage for namespaces ' + (f.inc.value || '*'), 'Computing p95 request/limit recommendations (margins ' + f.req.value + '% / ' + f.lim.value + '%)', dry ? 'Dry run — generating diff only' : 'Applying resource patches via CD Pipeline', 'Persisting checkpoint ' + id];
       U.clear(report); const list = h('div', { class: 'col gap-8' }); report.appendChild(list);
       steps.forEach(function (s, i) { setTimeout(function () { list.appendChild(h('div', { class: 'step done' }, h('span', { class: 'st' }, U.ic('check', 12)), s)); if (i === steps.length - 1) finish(); }, 600 * (i + 1)); });
       function finish() {
@@ -47,11 +47,11 @@
     }
   };
 
-  /* ---------- ArgoCD ---------- */
+  /* ---------- CD Pipeline ---------- */
   Pages.argocd = function (page) {
-    page.appendChild(U.pageHeader({ icon: 'gitbranch', label: 'DELIVERY', title: 'ArgoCD applications', desc: 'Applications load once a project and cluster are both selected.' }));
+    page.appendChild(U.pageHeader({ icon: 'gitbranch', label: 'DELIVERY', title: 'CD Pipeline applications', desc: 'Applications load once a project and cluster are both selected.' }));
     const out = h('div');
-    const clusters = U.select([{ value: '', label: 'Select cluster' }, 'ocp-demo-01', 'stgocp4', 'cmp-012'], { disabled: true, onChange: load });
+    const clusters = U.select([{ value: '', label: 'Select cluster' }, 'prod-cluster-01', 'stg-cluster-01', 'cmp-012'], { disabled: true, onChange: load });
     const projects = U.select([{ value: '', label: 'Select project' }, 'a510', 'a437', 'a436', 'a481', 'a417', 'shared-services'], { onChange: function (e) { clusters.disabled = !e.target.value; clusters.value = ''; load(); } });
     page.appendChild(U.filterBar([U.ic('gitbranch', 15), projects, clusters], { noIcon: true }));
     const c = U.card({ icon: 'box', title: 'Applications' }); c.body.appendChild(out); page.appendChild(c);
@@ -74,7 +74,7 @@
     const body = h('div');
     const catWrap = h('div', { class: 'row wrap' });
     page.appendChild(U.filterBar([
-      U.select([{ value: 'all', label: 'All platforms' }, 'VM', 'OpenShift'], { onChange: function (e) { state.platform = e.target.value; state.page = 1; render(); } }),
+      U.select([{ value: 'all', label: 'All platforms' }, 'VM', 'Container Platform'], { onChange: function (e) { state.platform = e.target.value; state.page = 1; render(); } }),
       U.select([{ value: 'all', label: 'All teams' }, 'Both', 'Application'], { onChange: function (e) { state.team = e.target.value; state.page = 1; render(); } }),
       U.select([{ value: 'all', label: 'All envs' }, 'Production', 'Staging'], { onChange: function (e) { state.env = e.target.value; state.page = 1; render(); } }),
       U.input({ placeholder: 'Search changes', icon: 'search', onInput: function (e) { state.q = e.target.value.toLowerCase(); state.page = 1; render(); } })]));
@@ -86,7 +86,7 @@
     function render() {
       const rows = filtered();
       const cnt = function (k, v) { return rows.filter(function (c) { return c[k] === v; }).length; };
-      U.clear(kpiWrap).appendChild(U.kpis([{ label: 'TOTAL CHANGES', value: String(rows.length), icon: 'layers', active: true }, { label: 'PRODUCTION', value: String(cnt('env', 'Production')), icon: 'shield' }, { label: 'STAGING', value: String(cnt('env', 'Staging')), icon: 'layers' }, { label: 'OPENSHIFT', value: String(cnt('platform', 'OpenShift')), icon: 'cloud' }, { label: 'VM', value: String(cnt('platform', 'VM')), icon: 'server' }, { label: 'APP TEAM', value: String(cnt('team', 'Both')), icon: 'users' }], 6));
+      U.clear(kpiWrap).appendChild(U.kpis([{ label: 'TOTAL CHANGES', value: String(rows.length), icon: 'layers', active: true }, { label: 'PRODUCTION', value: String(cnt('env', 'Production')), icon: 'shield' }, { label: 'STAGING', value: String(cnt('env', 'Staging')), icon: 'layers' }, { label: 'OPENSHIFT', value: String(cnt('platform', 'Container Platform')), icon: 'cloud' }, { label: 'VM', value: String(cnt('platform', 'VM')), icon: 'server' }, { label: 'APP TEAM', value: String(cnt('team', 'Both')), icon: 'users' }], 6));
       U.clear(catWrap); ['Enhancement', 'First Release', 'Bug Fix'].forEach(function (k) { catWrap.appendChild(U.pill(k + ': ' + cnt('cat', k), 'indigo', 'lg')); });
       U.clear(body);
       if (!rows.length) { body.appendChild(U.emptyState('rocket', 'No pending changes', 'Try another filter.')); return; }
@@ -114,10 +114,10 @@
       foot.appendChild(pg); body.appendChild(foot);
     }
     function deploy(c) {
-      U.modal({ title: 'Deploy ' + c.key, sub: c.service + ' · ' + c.env + ' · ' + c.platform, body: function () { return h('div', { class: 'col gap-12' }, U.kv('Change', c.title), U.kv('Version', c.version), U.field('Deployment window', U.select(['Now', 'Tonight 22:00', 'Tomorrow 02:00'])), U.field('Approver', U.select(['user02', 'user06', 'user10'])), h('label', { class: 'row small' }, h('input', { class: 'checkbox', type: 'checkbox', checked: true }), 'Run environment readiness check before deploy')); }, footer: function (close) { return [U.btn('Cancel', { onClick: close }), U.btn('Confirm deploy', { cls: 'btn-primary', icon: 'rocket', onClick: function () { close(); const i = DATA.changes.indexOf(c); if (i >= 0) DATA.changes.splice(i, 1); render(); Auth.log('deploy.start', { text: c.key + ' ' + c.env }); U.toast('Deployment of ' + c.key + ' started (AWX job #' + U.rint(48000, 49000) + ')'); } })]; } });
+      U.modal({ title: 'Deploy ' + c.key, sub: c.service + ' · ' + c.env + ' · ' + c.platform, body: function () { return h('div', { class: 'col gap-12' }, U.kv('Change', c.title), U.kv('Version', c.version), U.field('Deployment window', U.select(['Now', 'Tonight 22:00', 'Tomorrow 02:00'])), U.field('Approver', U.select(['user02', 'user06', 'user10'])), h('label', { class: 'row small' }, h('input', { class: 'checkbox', type: 'checkbox', checked: true }), 'Run environment readiness check before deploy')); }, footer: function (close) { return [U.btn('Cancel', { onClick: close }), U.btn('Confirm deploy', { cls: 'btn-primary', icon: 'rocket', onClick: function () { close(); const i = DATA.changes.indexOf(c); if (i >= 0) DATA.changes.splice(i, 1); render(); Auth.log('deploy.start', { text: c.key + ' ' + c.env }); U.toast('Deployment of ' + c.key + ' started (Automation job #' + U.rint(48000, 49000) + ')'); } })]; } });
     }
     function builds(c) {
-      const out = h('div', { class: 'row' }, U.ic('loader', 14, 'spin'), h('span', { class: 'small muted' }, 'Fetching builds from CloudBees…'));
+      const out = h('div', { class: 'row' }, U.ic('loader', 14, 'spin'), h('span', { class: 'small muted' }, 'Fetching builds from the CI server…'));
       U.modal({ title: 'Builds for ' + c.key, body: out });
       setTimeout(function () { U.clear(out); out.appendChild(U.table([{ key: 'b', label: 'Build', cls: 'mono' }, { key: 'br', label: 'Branch', cls: 'mono' }, { key: 's', label: 'Status', render: function (r) { return U.statusPill(r.s); } }, { key: 'a', label: 'Artifact', cls: 'mono' }, { key: 'w', label: 'When', cls: 'mono' }], [{ b: '#' + U.rint(900, 999), br: 'release/' + c.version, s: 'Success', a: c.version + '.tar.gz', w: '2026-09-08 21:14' }, { b: '#' + U.rint(800, 899), br: 'develop', s: 'Success', a: c.version + '-rc2.tar.gz', w: '2026-09-07 16:02' }, { b: '#' + U.rint(700, 799), br: 'develop', s: 'Failed', a: '—', w: '2026-09-07 11:48' }], { cls: 'compact' })); }, 900);
     }

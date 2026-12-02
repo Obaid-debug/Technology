@@ -1,14 +1,14 @@
 /* ------------------------------------------------------------
    IncSight (Tickets & Services › IncSight) — replaces Ticket Center.
 
-   One view of every ticket from Ivanti ITSM and Jira: volume and flow,
+   One view of every ticket from the ITSM suite and the work tracker: volume and flow,
    SLA (response / resolution) with an about-to-breach watchlist, backlog
    ageing, categories with reopen rates (problem candidates), and the
    full ticket list with a detail sheet.
 
    PROTOTYPE: tickets are generated mock data. The real design is
    supabase/incsight.sql (tables + views this page maps to) and
-   integrations/ivanti/ (read-only OData sync from Ivanti into PostgreSQL).
+   integrations/ivanti/ (read-only OData sync from ITSM into PostgreSQL).
    SLA targets below are placeholders — replace with Najm's policy.
    ------------------------------------------------------------ */
 (function () {
@@ -46,7 +46,7 @@
         const p = +pickW(r, [[1, PRI[1].share], [2, PRI[2].share], [3, PRI[3].share], [4, PRI[4].share]]);
         const svc = SERVICES[Math.floor(Math.pow(r(), 1.4) * SERVICES.length)];
         const cat = pickW(r, CATS);
-        const src = r() < 0.82 ? 'Ivanti' : 'Jira';
+        const src = r() < 0.82 ? 'ITSM' : 'Work Tracker';
         const P = PRI[p];
         const ageMin = (now - opened.getTime()) / 60000;
         // response: mostly inside target, ~2% late
@@ -59,7 +59,7 @@
         const status = isOpen ? (respMin > ageMin ? 'New' : stuck ? (r() < 0.6 ? 'On Hold' : 'Pending Customer') : (r() < 0.75 ? 'In Progress' : r() < 0.6 ? 'Pending Customer' : 'On Hold')) : (r() < 0.012 ? 'Canceled' : ageMin - resMin < 3 * 1440 ? 'Resolved' : 'Closed');
         n++;
         out.push({
-          id: src === 'Ivanti' ? 'IM' + (1048200 + n) : 'SUP-' + (5200 + n),
+          id: src === 'ITSM' ? 'IM' + (1048200 + n) : 'SUP-' + (5200 + n),
           source: src, type: r() < 0.78 ? 'Incident' : 'Service Request', service: svc, category: cat,
           group: cat === 'Access Request' ? 'helpdesk' : cat === 'Integration Failure' ? 'platform' : cat === 'Data Correction' && r() < 0.5 ? 'dba' : cat === 'Service Down' && r() < 0.4 ? 'network' : GROUPS[Math.floor(r() * 3)],
           priority: p, status: status, opened: opened, respMin: respMin > ageMin ? null : respMin, resMin: isOpen ? null : resMin,
@@ -80,7 +80,7 @@
   function counts(t) { return t.status !== 'Canceled'; }
   function respMet(t) { return t.respMin !== null && t.respMin <= PRI[t.priority].resp; }
   function resMet(t) { return t.resMin !== null && t.resMin <= PRI[t.priority].res; }
-  // On Hold / Pending Customer pause the resolution clock (standard ITSM behaviour; confirm against Najm's Ivanti SLA setup)
+  // On Hold / Pending Customer pause the resolution clock (standard ITSM behaviour; confirm against Najm's ITSM SLA setup)
   function paused(t) { return t.status === 'On Hold' || t.status === 'Pending Customer'; }
   function resBreached(t) { return t.resMin !== null ? t.resMin > PRI[t.priority].res : !paused(t) && ageMin(t) > PRI[t.priority].res; }
   function minsLeft(t) { return PRI[t.priority].res - ageMin(t); }
@@ -106,7 +106,7 @@
     const f = S.f;
     return U.filterBar([
       U.select([{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }], { value: String(f.days), onChange: function (e) { f.days = +e.target.value; rerender(); } }),
-      U.select([{ value: 'all', label: 'All sources' }, 'Ivanti', 'Jira'], { value: f.source, onChange: function (e) { f.source = e.target.value; rerender(); } }),
+      U.select([{ value: 'all', label: 'All sources' }, 'ITSM', 'Work Tracker'], { value: f.source, onChange: function (e) { f.source = e.target.value; rerender(); } }),
       U.select([{ value: 'all', label: 'All services' }].concat(SERVICES), { value: f.service, onChange: function (e) { f.service = e.target.value; rerender(); } }),
       U.select([{ value: 'all', label: 'All groups' }].concat(GROUPS), { value: f.group, onChange: function (e) { f.group = e.target.value; rerender(); } }),
       U.select([{ value: 'all', label: 'All priorities' }].concat([1, 2, 3, 4].map(function (p) { return { value: String(p), label: PRI[p].label }; })), { value: f.priority, onChange: function (e) { f.priority = e.target.value; rerender(); } })
@@ -114,12 +114,12 @@
   }
   function syncPill() {
     const m = Math.round((Date.now() - S.lastSync) / 60000);
-    return U.pill('Ivanti · Jira synced ' + (m < 1 ? 'just now' : m + ' min ago'), 'green');
+    return U.pill('ITSM · Work Tracker synced ' + (m < 1 ? 'just now' : m + ' min ago'), 'green');
   }
 
   /* ================= small UI pieces ================= */
   function priPill(p) { return U.pill(PRI[p].short, PRI[p].kind); }
-  function srcPill(s) { return U.pill(s, s === 'Ivanti' ? 'indigo' : 'blue'); }
+  function srcPill(s) { return U.pill(s, s === 'ITSM' ? 'indigo' : 'blue'); }
   function statusPillT(s) { return U.pill(s, s === 'New' ? 'red' : s === 'In Progress' ? 'blue' : s === 'On Hold' || s === 'Pending Customer' ? 'amber' : s === 'Canceled' ? 'outline' : 'green'); }
   function dot(kind, text) { return h('span', { class: 'row gap-4', style: { whiteSpace: 'nowrap' } }, h('i', { style: { width: '8px', height: '8px', borderRadius: '50%', display: 'inline-block', background: kind === 'ok' ? '#33835c' : kind === 'warn' ? '#cca447' : kind === 'bad' ? '#d15d5d' : '#9a9a9f' } }), h('span', { class: 'small' }, text)); }
   function slaLeftCell(t) { if (paused(t)) return dot('', 'Paused · ' + t.status); const left = minsLeft(t); return left < 0 ? dot('bad', 'Breached ' + fmtMin(-left) + ' ago') : dot(pctUsed(t) > 0.75 ? 'warn' : 'ok', fmtMin(left) + ' left'); }
@@ -177,7 +177,7 @@
     all();
     const tabs = [{ id: 'overview', label: 'Overview', icon: 'grid' }, { id: 'sla', label: 'SLA & breach watch', icon: 'target' }, { id: 'backlog', label: 'Backlog & ageing', icon: 'clock' }, { id: 'cats', label: 'Categories', icon: 'layers' }, { id: 'list', label: 'All tickets', icon: 'ticket' }, { id: 'sources', label: 'Sources', icon: 'refresh' }];
     const top = h('div'), holder = h('div');
-    page.appendChild(U.pageHeader({ icon: 'ticket', label: 'TICKETS & SERVICES', title: 'IncSight', desc: 'Every Ivanti and Jira ticket in one place — flow, SLA, backlog and the categories that keep coming back.', actions: [syncPill(), U.btn('CSV', { icon: 'download', onClick: function () { U.download('incsight-tickets.csv', U.csv(scoped({ includeOpen: true }).map(exportRow)), 'text/csv'); } })] }));
+    page.appendChild(U.pageHeader({ icon: 'ticket', label: 'TICKETS & SERVICES', title: 'IncSight', desc: 'Every ITSM and Work Tracker ticket in one place — flow, SLA, backlog and the categories that keep coming back.', actions: [syncPill(), U.btn('CSV', { icon: 'download', onClick: function () { U.download('incsight-tickets.csv', U.csv(scoped({ includeOpen: true }).map(exportRow)), 'text/csv'); } })] }));
     page.appendChild(U.segTabs(tabs, S.tab, function (id) { S.tab = id; render(); }));
     page.appendChild(top); page.appendChild(holder);
     function render() {
@@ -385,7 +385,7 @@
       U.input({ placeholder: 'Search ticket ID, service, category, assignee…', icon: 'search', value: st.q, onInput: function (e) { st.q = e.target.value.toLowerCase(); tbl.update(filtered()); } }),
       S.cat ? h('span', { class: 'row gap-4' }, U.pill('Category: ' + S.cat, 'blue'), U.iconBtn('x', { title: 'Clear category', onClick: function () { S.cat = null; rerender(); } })) : null
     ]));
-    const c = U.card({ title: 'Tickets', sub: 'Ivanti and Jira together · click a row for details', icon: 'ticket', bodyCls: 'flush' });
+    const c = U.card({ title: 'Tickets', sub: 'ITSM and Work Tracker together · click a row for details', icon: 'ticket', bodyCls: 'flush' });
     const tbl = ticketTable(filtered());
     c.body.appendChild(tbl);
     holder.appendChild(c);
@@ -416,27 +416,27 @@
   function sources(holder) {
     const m = Math.round((Date.now() - S.lastSync) / 60000);
     const objs = [
-      ['Ivanti ITSM', 'incidents', 'Incidents', 'Every 5 min', all().filter(function (t) { return t.source === 'Ivanti' && t.type === 'Incident'; }).length],
-      ['Ivanti ITSM', 'servicereqs', 'Service requests', 'Every 5 min', all().filter(function (t) { return t.source === 'Ivanti' && t.type === 'Service Request'; }).length],
-      ['Ivanti ITSM', 'changes', 'Changes', 'Every 15 min', null],
-      ['Ivanti ITSM', 'problems', 'Problems', 'Every 15 min', null],
-      ['Jira', 'search (JQL)', 'Support issues', 'Every 5 min', all().filter(function (t) { return t.source === 'Jira'; }).length]
+      ['ITSM', 'incidents', 'Incidents', 'Every 5 min', all().filter(function (t) { return t.source === 'ITSM' && t.type === 'Incident'; }).length],
+      ['ITSM', 'servicereqs', 'Service requests', 'Every 5 min', all().filter(function (t) { return t.source === 'ITSM' && t.type === 'Service Request'; }).length],
+      ['ITSM', 'changes', 'Changes', 'Every 15 min', null],
+      ['ITSM', 'problems', 'Problems', 'Every 15 min', null],
+      ['Work Tracker', 'search (JQL)', 'Support issues', 'Every 5 min', all().filter(function (t) { return t.source === 'Work Tracker'; }).length]
     ];
-    holder.appendChild(h('div', { class: 'small muted', style: { marginBottom: '12px' } }, 'Where the tickets come from. The sync runs inside Najm\'s network, reads only, and stores tickets in PostgreSQL; the portal never calls Ivanti directly. Object names follow Ivanti\'s OData naming — confirm them against your tenant\'s $metadata.'));
+    holder.appendChild(h('div', { class: 'small muted', style: { marginBottom: '12px' } }, 'Where the tickets come from. The sync runs inside Najm\'s network, reads only, and stores tickets in PostgreSQL; the portal never calls ITSM directly. Object names follow ITSM\'s OData naming — confirm them against your tenant\'s $metadata.'));
     const c = U.card({ title: 'Synced objects', icon: 'refresh', bodyCls: 'flush' });
     c.body.appendChild(U.table([
       { key: 0, label: 'System', render: function (o) { return h('span', { class: 'bold small' }, o[0]); } },
-      { key: 1, label: 'Endpoint', render: function (o) { return h('span', { class: 'mono xs' }, o[0] === 'Jira' ? '/rest/api/2/' + o[1] : '/api/odata/businessobject/' + o[1]); } },
+      { key: 1, label: 'Endpoint', render: function (o) { return h('span', { class: 'mono xs' }, o[0] === 'Work Tracker' ? '/rest/api/2/' + o[1] : '/api/odata/businessobject/' + o[1]); } },
       { key: 2, label: 'Object', render: function (o) { return h('span', { class: 'small' }, o[2]); } },
       { key: 3, label: 'Schedule', render: function (o) { return h('span', { class: 'small' }, o[3]); } },
       { key: 4, label: 'Records', align: 'right', render: function (o) { return h('span', { class: 'small' }, o[4] === null ? 'Planned' : U.fmt(o[4])); } },
       { key: 5, label: 'Last run', render: function (o) { return o[4] === null ? U.pill('Phase 2', 'outline') : dot('ok', m < 1 ? 'just now' : m + ' min ago'); } }
     ], objs));
     holder.appendChild(c);
-    const how = U.card({ title: 'How the Ivanti sync works', icon: 'info', cls: 'mt-16' });
-    [['key', 'A read-only REST API key from Ivanti (Configuration Console › Security Controls › API Keys), bound to a key group with read access to the ticket objects. Stored in the vault, never in the portal.'],
-     ['refresh', 'Every 5 minutes the sync asks Ivanti only for records changed since the last run (OData $filter on LastModDateTime, paged with $top / $skip).'],
-     ['database', 'Rows are upserted into the tickets table by Ivanti RecId; every status change is kept in ticket_events, so SLA and ageing can be recomputed at any time.'],
+    const how = U.card({ title: 'How the ITSM sync works', icon: 'info', cls: 'mt-16' });
+    [['key', 'A read-only REST API key from ITSM (Configuration Console › Security Controls › API Keys), bound to a key group with read access to the ticket objects. Stored in the vault, never in the portal.'],
+     ['refresh', 'Every 5 minutes the sync asks ITSM only for records changed since the last run (OData $filter on LastModDateTime, paged with $top / $skip).'],
+     ['database', 'Rows are upserted into the tickets table by ITSM RecId; every status change is kept in ticket_events, so SLA and ageing can be recomputed at any time.'],
      ['target', 'SLA targets live in sla_policies (per priority and ticket type), so changing Najm\'s policy needs no code change.'],
      ['lock', 'Phase 2 (writes, e.g. opening an incident from a critical alert) needs a separate key with create rights and its own approval.']
     ].forEach(function (s) { how.body.appendChild(h('div', { class: 'row gap-4 small', style: { padding: '6px 0', alignItems: 'flex-start' } }, U.ic(s[0], 14), h('span', null, s[1]))); });

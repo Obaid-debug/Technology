@@ -22,12 +22,12 @@
         if (!state.service) { U.toast('Select a service first', 'err'); return; }
         U.loading(results, 700, function () { state.rows = genLogs(state.service, state.tab); return renderResults(); });
       };
-      const card = U.card({ icon: 'file', title: state.tab + ' Logs', sub: isApp ? 'Search application logs from VM services and OpenShift namespaces in Elasticsearch.' : 'Search ' + state.tab + ' events indexed in Elasticsearch (security index).' });
-      if (isApp) card.body.appendChild(U.segTabs([{ id: 'VM Logs', label: 'VM Logs', icon: 'server' }, { id: 'OCP Logs', label: 'OCP Logs', icon: 'cloud' }], state.src, function (id) { state.src = id; }));
+      const card = U.card({ icon: 'file', title: state.tab + ' Logs', sub: isApp ? 'Search application logs from VM services and Container Platform namespaces in the log platform.' : 'Search ' + state.tab + ' events indexed in the log platform (security index).' });
+      if (isApp) card.body.appendChild(U.segTabs([{ id: 'VM Logs', label: 'VM Logs', icon: 'server' }, { id: 'Cluster Logs', label: 'Cluster Logs', icon: 'cloud' }], state.src, function (id) { state.src = id; }));
       card.body.appendChild(h('div', { class: 'form-grid c3' }, U.field('Service', svcSel), U.field('From', h('div', { class: 'row' }, U.input({ type: 'date', value: '2026-09-08' }), U.input({ type: 'time', value: '00:00', style: { width: '110px' } }))), U.field('To', h('div', { class: 'row' }, U.input({ type: 'date', value: '2026-09-09' }), U.input({ type: 'time', value: '23:59', style: { width: '110px' } })))));
-      const elk = U.input({ placeholder: 'Search in ELK…', icon: 'search', onKeydown: function (e) { if (e.key === 'Enter') search(); } });
+      const elk = U.input({ placeholder: 'Search logs…', icon: 'search', onKeydown: function (e) { if (e.key === 'Enter') search(); } });
       const client = U.input({ placeholder: 'Filter loaded logs…', icon: 'search', onInput: function (e) { filterRows(e.target.value); } });
-      card.body.appendChild(h('div', { class: 'form-grid c2 mt-12' }, U.field('ELK Search', h('div', { class: 'row' }, elk, U.iconBtn('search', { onClick: search, title: 'Search' }))), U.field('Client Filter', h('div', { class: 'row' }, client, U.iconBtn('search', { title: 'Apply filter' }), U.iconBtn('refresh', { title: 'Reset', onClick: function () { client.input.value = ''; filterRows(''); } })))));
+      card.body.appendChild(h('div', { class: 'form-grid c2 mt-12' }, U.field('Log Search', h('div', { class: 'row' }, elk, U.iconBtn('search', { onClick: search, title: 'Search' }))), U.field('Client Filter', h('div', { class: 'row' }, client, U.iconBtn('search', { title: 'Apply filter' }), U.iconBtn('refresh', { title: 'Reset', onClick: function () { client.input.value = ''; filterRows(''); } })))));
       card.body.appendChild(h('div', { class: 'mt-16' }, results));
       holder.appendChild(card);
       results.appendChild(renderResults());
@@ -86,7 +86,7 @@
     };
     page.appendChild(U.filterBar([
       U.select(['Last 1 hour', 'Last 6 hours', 'Last 24 hours', 'Last 7 days'], { onChange: function () { U.loading(tableHolder, 500, function () { return tbl; }); } }),
-      U.select([{ value: 'all', label: 'All environments' }].concat(['a509', 'a509-critical', 'Production-critical', 'production', 'Production', 'A418-A509-ocp'].map(function (e) { return { value: e, label: e }; })), { onChange: function (e) { state.env = e.target.value; apply(); } }),
+      U.select([{ value: 'all', label: 'All environments' }].concat(['a509', 'a509-critical', 'Production-critical', 'production', 'Production', 'A418-A509-k8s'].map(function (e) { return { value: e, label: e }; })), { onChange: function (e) { state.env = e.target.value; apply(); } }),
       U.select([{ value: 'all', label: 'All agents' }, 'java', 'dotnet', 'rum-js'], { onChange: function (e) { state.agent = e.target.value; apply(); } }),
       U.input({ placeholder: 'Search service…', icon: 'search', onInput: function (e) { state.q = e.target.value.toLowerCase(); apply(); } }),
       U.btn('Refresh', { cls: 'btn-primary', icon: 'refresh', onClick: function () { U.loading(tableHolder, 600, function () { return tbl; }); } })]));
@@ -113,14 +113,14 @@
         chartCard('Latency (ms) — last 60 min', U.series(r.service + 'lat', 60, r.latency, r.latency * 0.4), '#33835c'),
         chartCard('Throughput (tpm)', U.series(r.service + 'tpm', 60, r.tpm, r.tpm * 0.3), '#0ea5e9'),
         chartCard('Errors / min', U.series(r.service + 'err', 60, r.error * 10 + 2, 6), '#ef4444'),
-        h('div', { class: 'row' }, U.btn('Open in Kibana APM', { icon: 'external' }), U.btn('Run health check', { cls: 'btn-primary', icon: 'heartpulse', onClick: function () { U.toast('Health check queued for ' + r.service); } }))) });
+        h('div', { class: 'row' }, U.btn('Open in APM', { icon: 'external' }), U.btn('Run health check', { cls: 'btn-primary', icon: 'heartpulse', onClick: function () { U.toast('Health check queued for ' + r.service); } }))) });
     }
     function chartCard(title, series, color) { const c = U.card({ title: title }); c.body.appendChild(U.sparkline(series, { w: 500, h: 90, color: color, area: true })); c.body.firstChild.style.width = '100%'; return c; }
   };
 
   /* ---------- Alerts ---------- */
   Pages.alerts = function (page) {
-    page.appendChild(U.pageHeader({ icon: 'bell', label: 'OBSERVABILITY', title: 'Alerts', desc: 'Active and recovered Kibana alerts across services, filtered by severity, rule and environment.' }));
+    page.appendChild(U.pageHeader({ icon: 'bell', label: 'OBSERVABILITY', title: 'Alerts', desc: 'Active and recovered platform alerts across services, filtered by severity, rule and environment.' }));
     const kpiWrap = h('div'); page.appendChild(kpiWrap);
     const state = { status: 'Active', sev: 'all', sort: 'Newest first', q: '', loaded: false };
     const renderKpis = function (c) { U.clear(kpiWrap); kpiWrap.appendChild(U.kpis([{ label: 'TOTAL', value: String(c.t) }, { label: 'CRITICAL', value: String(c.c) }, { label: 'HIGH', value: String(c.h) }, { label: 'MEDIUM', value: String(c.m) }, { label: 'LOW', value: String(c.l) }], 5)); };
@@ -134,16 +134,16 @@
       U.select(['Newest first', 'Oldest first'], { onChange: function (e) { state.sort = e.target.value; if (state.loaded) load(); } }),
       U.input({ placeholder: 'Search reason, instance…', icon: 'search', onInput: function (e) { state.q = e.target.value.toLowerCase(); if (state.loaded) load(); } }),
       U.btn('Load Alerts', { cls: 'btn-primary', icon: 'refresh', onClick: load })]));
-    const card = U.card({ icon: 'bell', title: 'Kibana Alerts', actions: [badge] });
+    const card = U.card({ icon: 'bell', title: 'Platform Alerts', actions: [badge] });
     card.body.appendChild(list);
     list.appendChild(U.emptyState('bell', 'No alerts loaded yet', 'Pick a time range and status, then use Load Alerts above to see what is currently firing.'));
     page.appendChild(card);
 
     const ALERTS = [
       ['Critical', 'High error rate — A490-Portal', 'cmp-013', 'Production-critical', '08:12', 'Error rate 3.9% > 2% for 5m (rule: apm-error-rate)'],
-      ['Critical', 'Pod CrashLoopBackOff — a448-engine', 'cmp-014', 'a509-critical', '07:58', 'Container restarted 6 times in 10m (rule: ocp-pod-restarts)'],
+      ['Critical', 'Pod CrashLoopBackOff — a448-engine', 'cmp-014', 'a509-critical', '07:58', 'Container restarted 6 times in 10m (rule: k8s-pod-restarts)'],
       ['Critical', 'Disk usage > 85% — srv-014', 'srv-014', 'Production', '06:40', '/backup at 91% (rule: vm-disk-usage)'],
-      ['High', 'CPU > 90% — srv-041', 'srv-041', 'ocp-demo-01', '08:31', 'node_cpu 93% for 15m (rule: ocp-node-cpu)'],
+      ['High', 'CPU > 90% — srv-041', 'srv-041', 'prod-cluster-01', '08:31', 'node_cpu 93% for 15m (rule: k8s-node-cpu)'],
       ['High', 'Latency p95 > 1s — apx-a510-platform', 'apx-a510-platform', 'a509-critical', '08:05', 'p95 1.34 s (rule: apm-latency)'],
       ['High', 'Connection pool saturation — token-service', 'cmp-015', 'Production', '14:02', '98/100 pooled connections held (rule: pg-pool)'],
       ['High', 'Kafka consumer lag — change-data-tracker', 'cmp-016', 'a509', '07:20', 'Lag 48k messages (rule: kafka-lag)'],
@@ -151,7 +151,7 @@
       ['Medium', 'JVM heap > 80% — PortalGatewayA', 'cmp-017', 'Production-critical', '08:22', 'Old gen 84% (rule: jvm-heap)'],
       ['Medium', 'Slow query — Billing DB', 'srv-042', 'Production', '07:45', 'Query > 5s: OR-clause full scan (rule: db-slow-query)'],
       ['Medium', 'Retry storm — a430-integration-service', 'cmp-018', 'a509', '06:12', '1,204 retries/min (rule: http-retries)'],
-      ['Medium', 'Memory pressure — srv-043', 'srv-043', 'ocp-demo-01', '08:40', 'Memory 87% (rule: ocp-node-memory)'],
+      ['Medium', 'Memory pressure — srv-043', 'srv-043', 'prod-cluster-01', '08:40', 'Memory 87% (rule: k8s-node-memory)'],
       ['Low', 'Log volume anomaly — BillingApi', 'srv-044', 'Production', '04:30', 'Validation warnings +220% (rule: log-anomaly)'],
       ['Low', 'Synthetic check latency — Service S-102 login', 'synthetic-riyadh', 'Production', '03:15', '1.1 s vs 0.6 s baseline (rule: synthetic)']
     ];
@@ -168,7 +168,7 @@
         if (!rows.length) return U.emptyState('bell', 'No alerts match', 'Try a different severity or search term.');
         return h('div', { class: 'col gap-8' }, rows.map(function (r) {
           return h('div', { class: 'card', style: { boxShadow: 'none', padding: '12px 14px' } },
-            h('div', { class: 'row between wrap' }, h('div', { class: 'row' }, U.statusPill(r.sev), h('b', { class: 'small' }, r.rule), U.pill(r.env, 'indigo')), h('div', { class: 'row' }, h('span', { class: 'xs muted' }, (r.status === 'Active' ? 'Firing since ' : 'Recovered at ') + r.since), U.btn('Ack', { cls: 'btn-xs', onClick: function () { U.toast('Acknowledged: ' + r.rule); } }), U.btn('Open in Kibana', { cls: 'btn-xs', icon: 'external' }))),
+            h('div', { class: 'row between wrap' }, h('div', { class: 'row' }, U.statusPill(r.sev), h('b', { class: 'small' }, r.rule), U.pill(r.env, 'indigo')), h('div', { class: 'row' }, h('span', { class: 'xs muted' }, (r.status === 'Active' ? 'Firing since ' : 'Recovered at ') + r.since), U.btn('Ack', { cls: 'btn-xs', onClick: function () { U.toast('Acknowledged: ' + r.rule); } }), U.btn('Open in Log Platform', { cls: 'btn-xs', icon: 'external' }))),
             h('div', { class: 'small muted mt-8' }, h('span', { class: 'mono' }, r.inst), ' — ', r.reason));
         }));
       });
@@ -177,21 +177,21 @@
 
   /* ---------- All in One ---------- */
   Pages['all-in-one'] = function (page) {
-    page.appendChild(U.pageHeader({ icon: 'layers', label: 'OBSERVABILITY', title: 'All in One', desc: 'Combined ELK metrics, Grafana upstream status and the service design diagram for a single service.' }));
+    page.appendChild(U.pageHeader({ icon: 'layers', label: 'OBSERVABILITY', title: 'All in One', desc: 'Combined log metrics, upstream status and the service design diagram for a single service.' }));
     const out = h('div');
     const sel = U.select([{ value: '', label: 'Select Service...' }].concat(DATA.services.map(function (s) { return { value: s, label: s }; })), { onChange: function (e) { load(e.target.value); } });
     page.appendChild(U.filterBar([sel, U.btn('Sep 02 08:43 – Sep 09 08:43', { icon: 'calendar' })]));
     page.appendChild(out);
-    out.appendChild(U.emptyState('layers', 'Select a service', 'Pick a service above to load its ELK metrics, Grafana upstream status codes and service design.'));
+    out.appendChild(U.emptyState('layers', 'Select a service', 'Pick a service above to load its log metrics, upstream status codes and service design.'));
     function load(svc) {
-      if (!svc) { U.clear(out).appendChild(U.emptyState('layers', 'Select a service', 'Pick a service above to load its ELK metrics, Grafana upstream status codes and service design.')); return; }
+      if (!svc) { U.clear(out).appendChild(U.emptyState('layers', 'Select a service', 'Pick a service above to load its log metrics, upstream status codes and service design.')); return; }
       U.loading(out, 800, function () {
         const seed = U.hash(svc);
-        const elk = U.card({ icon: 'activity', title: 'ELK Metrics', sub: svc + ' · last 7 days' });
+        const elk = U.card({ icon: 'activity', title: 'Log Metrics', sub: svc + ' · last 7 days' });
         elk.body.appendChild(U.kpis([{ label: 'TOTAL REQUESTS', value: (1.2 + (seed % 30) / 10).toFixed(1) + 'M' }, { label: 'SUCCESS RATE', value: (99.2 + (seed % 8) / 10).toFixed(1) + '%' }, { label: 'AVG RESPONSE', value: (120 + seed % 200) + ' ms' }, { label: 'FAILED EVENTS', value: U.fmt(3000 + seed % 9000) }]));
         const sp = U.sparkline(U.series(svc + 'req', 84, 60, 30), { w: 900, h: 120, color: '#33835c', area: true }); sp.firstChild.style.width = '100%';
         elk.body.appendChild(h('div', { class: 'xs muted mb-8' }, 'Requests per hour')); elk.body.appendChild(sp);
-        const gr = U.card({ icon: 'barchart', title: 'Grafana Upstream Status Codes', sub: 'Stacked per hour (2xx / 4xx / 5xx)' });
+        const gr = U.card({ icon: 'barchart', title: 'Upstream Status Codes', sub: 'Stacked per hour (2xx / 4xx / 5xx)' });
         const r = U.seeded(seed); const bars = h('div', { class: 'bars' }); const tblRows = [];
         for (let i = 0; i < 24; i++) { const ok = 40 + r() * 60, w = r() * 12, e = r() * 6; bars.appendChild(h('div', { class: 'b', title: 'Hour ' + i }, h('i', { class: 'r', style: { height: e + '%' } }), h('i', { class: 'a', style: { height: w + '%' } }), h('i', { class: 'g', style: { height: ok + '%' } }))); if (i % 6 === 0) tblRows.push({ hour: String(i).padStart(2, '0') + ':00', s2: U.fmt(Math.round(ok * 900)), s4: U.fmt(Math.round(w * 90)), s5: U.fmt(Math.round(e * 40)) }); }
         gr.body.appendChild(bars);
@@ -199,7 +199,7 @@
         const dg = U.card({ icon: 'network', title: 'Service Design', sub: 'Smart-mapped topology for ' + svc });
         const n = function (t, s, p) { return h('div', { class: 'n' + (p ? ' p' : '') }, t, s ? h('small', null, s) : null); };
         const arrow = function () { return h('span', { class: 'arrow' }, U.ic('arrowright', 16)); };
-        dg.body.appendChild(h('div', { class: 'diagram' }, n('Client', 'Web / Mobile'), arrow(), n('WAF', 'Imperva'), arrow(), n('Load Balancer', 'F5 · TLS'), arrow(), h('div', { class: 'stack' }, n(svc + ' pod-0', 'OpenShift', true), n(svc + ' pod-1', 'OpenShift', true), n(svc + ' pod-2', 'OpenShift', true)), arrow(), h('div', { class: 'stack' }, n('PostgreSQL', 'srv-045'), n('Redis', 'shared-redis'), n('Service S-183 API', 'external'))));
+        dg.body.appendChild(h('div', { class: 'diagram' }, n('Client', 'Web / Mobile'), arrow(), n('WAF', 'Edge protection'), arrow(), n('Load Balancer', 'TLS termination'), arrow(), h('div', { class: 'stack' }, n(svc + ' pod-0', 'Container Platform', true), n(svc + ' pod-1', 'Container Platform', true), n(svc + ' pod-2', 'Container Platform', true)), arrow(), h('div', { class: 'stack' }, n('PostgreSQL', 'srv-045'), n('Redis', 'shared-redis'), n('Service S-183 API', 'external'))));
         return [elk, h('div', { class: 'mt-16' }, gr), h('div', { class: 'mt-16' }, dg)];
       });
     }

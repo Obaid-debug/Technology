@@ -36,7 +36,7 @@ There is no real backend: `js/auth.js` is an in-browser identity provider and `j
 | `user07` | 9007 | (disabled) | login is rejected |
 
 - **Email sign-in** validates against the user store (wrong password, disabled account, session expiry after 8 h).
-- **Continue with Najm SSO** opens a Keycloak-style dialog (realm `devops-demo`) that accepts the SSO ID number or username.
+- **Continue with Najm SSO** opens an SSO dialog (realm `devops-demo`) that accepts the SSO ID number or username.
 - **Authorization**: sidebar groups are hidden per role, direct URLs to a forbidden page render a 403 with "Request access",
   and gated buttons (Deploy, New VM, Run Analysis, Submit update, …) show a lock and explain the missing permission.
 - **Administration › Access Management**: users (role, enable/disable, reset password, impersonate), the role × permission
@@ -51,11 +51,11 @@ There is no real backend: `js/auth.js` is an in-browser identity provider and `j
 - `#/app?tab=<id>` — the portal shell (top bar, collapsible sidebar, breadcrumbs) with all 29 pages:
   - Observability: Logs, APM, Alerts, All in One, Portal Usage, Services Health Check
   - Business Operations: OPM
-  - Platform & Infrastructure: Virtual Machines (+ detail), VMs Inventory, Device42, Database Inventory, OCP Health, Healing Center
+  - Platform & Infrastructure: Virtual Machines (+ detail), VMs Inventory, CMDB, Database Inventory, Cluster Health, Healing Center
   - Applications Management: Applications (+ detail, topology, 5-step wizard), Lookup Management (15 lookups), Service Directory, Ops Management
-  - FinOps: Kubecost
-  - Delivery: ArgoCD, Deployment Center, Environment Readiness, A449 Migration
-  - Tickets & Services: HPSM, Jira, IncSight
+  - FinOps: Cost Engine
+  - Delivery: CD Pipeline, Deployment Center, Environment Readiness, A449 Migration
+  - Tickets & Services: ITSM, Work Tracker, IncSight
   - AI & Automations: Najm Intelligence, Performance Test, Dependency Ref, Reports
   - Executives: Executive Management (slide deck, GM summary, GM detail, AI prompt, team editors)
 
@@ -134,14 +134,14 @@ holds a project URL and anon key. Leave `js/config.js` empty to use the GitHub f
 
 ## IncSight
 
-`#/app?tab=tickets-center` (`js/pages/incsight.js`) replaces Ticket Center: Ivanti and Jira tickets in one view with
+`#/app?tab=tickets-center` (`js/pages/incsight.js`) replaces Ticket Center: ITSM and Work Tracker tickets in one view with
 six tabs — Overview (KPIs, daily opened vs resolved, by service, priority & state, weekly brief), SLA & breach watch
 (response / resolution vs target, tickets past 75% of their time, SLA by priority and by group), Backlog & ageing,
 Categories (reopen rate, problem candidates), All tickets (with detail sheet) and Sources.
 
 - Tickets are mock data. SLA targets are placeholders; On Hold / Pending Customer pause the resolution clock.
 - Production design: `supabase/incsight.sql` (tickets, ticket_events, sla_policies, sync runs, views the page maps to)
-  and `integrations/ivanti/` — a read-only Ivanti OData sync into PostgreSQL. See its README.
+  and `integrations/ivanti/` — a read-only ITSM OData sync into PostgreSQL. See its README.
 
 ## Database Inventory
 

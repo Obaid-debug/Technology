@@ -56,8 +56,8 @@
     ['Data Warehouse', 'SQL Server', 'EDWH', 'High', 'Data & Analytics', 'Personal', 1, 1],
     ['Customer Portal', 'PostgreSQL', 'CPRT', 'High', 'Digital Channels', 'Personal', 0, 0],
     ['Integration Hub', 'PostgreSQL', 'INTH', 'High', 'Integration Team', 'Internal', 0, 1],
-    ['Identity (Keycloak)', 'PostgreSQL', 'IDNT', 'Critical', 'Platform Team', 'Personal', 1, 1],
-    ['Monitoring (Grafana)', 'PostgreSQL', 'MONG', 'Low', 'SRE Team', 'Internal', 2, 2],
+    ['Identity (SSO)', 'PostgreSQL', 'IDNT', 'Critical', 'Platform Team', 'Personal', 1, 1],
+    ['Monitoring (Metrics Platform)', 'PostgreSQL', 'MONG', 'Low', 'SRE Team', 'Internal', 2, 2],
     ['Mobile App Backend', 'MongoDB', 'MOBA', 'High', 'Digital Channels', 'Personal', 0, 0],
     ['Fleet Tracking', 'MongoDB', 'FLTK', 'Medium', 'Field Ops Squad', 'Internal', 1, 1],
     ['Notification Service', 'MySQL', 'NTFY', 'Medium', 'Integration Team', 'Internal', 0, 0],
@@ -151,7 +151,7 @@
     ['MongoDB Ops Manager', 'Replica sets, versions, backups', 'Hourly', 0.6, 0, 'OK', ''],
     ['Redis collector', 'INFO, Sentinel topology', 'Every 6h', 3.4, 0, 'OK', ''],
     ['Backup catalogs', 'RMAN, Commvault, pgBackRest, XtraBackup job history', 'Hourly', 0.3, 0, 'OK', ''],
-    ['Proxy config parser', 'HAProxy, PgBouncer, ProxySQL, F5 pools', 'Daily 02:00', 12.5, 0, 'OK', ''],
+    ['Proxy config parser', 'HAProxy, PgBouncer, ProxySQL, LB pools', 'Daily 02:00', 12.5, 0, 'OK', ''],
     ['vCenter host mapping', 'VM, cluster and data center for each host', 'Daily 03:00', 34.0, 0, 'Failed', 'Authentication failed: service account password expired']
   ];
   const UNREGISTERED = [

@@ -13,7 +13,7 @@
     ['Observability', 'activity', 'Unified operational dashboard with real-time health across logs, metrics, containers & more.'],
     ['AI Assistant', 'sparkles', 'AI investigations & RCA across logs, metrics, traces, tickets and changes.'],
     ['ITSM', 'ticket', 'ITSM & Ticketing Center. Incidents, problems, RFCs and OCR-extracted IDs.'],
-    ['Automation', 'bot', 'Help to create automation. AWX-driven runbooks and structured run summaries.'],
+    ['Automation', 'bot', 'Help to create automation. Automation-engine runbooks and structured run summaries.'],
     ['Alerting', 'bell', 'Alerts & trends across webhooks, PostgreSQL and AI-powered trends.'],
     ['DevOps', 'code', 'Deployment center. IaC change requests unified by service & SLO-aware coding.'],
     ['Readiness', 'shieldcheck', 'Environment readiness. Automated resource & port validation before every release.'],
@@ -196,7 +196,7 @@
     location.hash = ret && ret.indexOf('#/app') === 0 ? ret : '#/app?tab=dashboard';
   }
 
-  /* Keycloak-style SSO dialog (mock of sso.example.com realm devops-demo) */
+  /* SSO dialog (mock of sso.example.com realm devops-demo) */
   function openSSO() {
     const id = h('input', { type: 'text', placeholder: 'ID Number', autocomplete: 'username' });
     const pw = h('input', { type: 'password', placeholder: 'Password', autocomplete: 'current-password' });
@@ -216,7 +216,7 @@
       err, id, pw,
       h('label', { class: 'rem' }, h('input', { type: 'checkbox' }), 'Remember me'),
       btn,
-      h('div', { class: 'kc-hint' }, 'Mock Keycloak · client najm-technology · try ID 9001 with password ' + Auth.DEMO_PASSWORD));
+      h('div', { class: 'kc-hint' }, 'Mock SSO · client najm-technology · try ID 9001 with password ' + Auth.DEMO_PASSWORD));
     const ov = h('div', { class: 'overlay', onClick: function (e) { if (e.target === ov) ov.remove(); } }, box);
     document.getElementById('modal-root').appendChild(ov);
     setTimeout(function () { id.focus(); }, 50);

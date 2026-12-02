@@ -30,8 +30,8 @@
 
     /* filter bar */
     const kpiWrap = h('div');
-    const elkSel = U.select([{ value: 'all', label: 'ELK: All Services' }].concat(DATA.services.map(function (s) { return { value: s, label: 'ELK: ' + s }; })), { value: 'all', onChange: function (e) { state.elk = e.target.value; renderKpis(); } });
-    const grSel = U.select([{ value: 'all', label: 'Grafana: All Services' }].concat(DATA.services.map(function (s) { return { value: s, label: 'Grafana: ' + s }; })), { value: 'all', onChange: function (e) { state.grafana = e.target.value; U.toast('Grafana scope: ' + (state.grafana === 'all' ? 'All services' : state.grafana)); } });
+    const elkSel = U.select([{ value: 'all', label: 'Logs: All Services' }].concat(DATA.services.map(function (s) { return { value: s, label: 'Logs: ' + s }; })), { value: 'all', onChange: function (e) { state.elk = e.target.value; renderKpis(); } });
+    const grSel = U.select([{ value: 'all', label: 'Metrics: All Services' }].concat(DATA.services.map(function (s) { return { value: s, label: 'Metrics: ' + s }; })), { value: 'all', onChange: function (e) { state.grafana = e.target.value; U.toast('Metrics Platform scope: ' + (state.grafana === 'all' ? 'All services' : state.grafana)); } });
     const cmpSel = U.select([{ value: 'none', label: 'No comparison' }, { value: 'prev', label: 'Previous period' }, { value: 'week', label: 'Same period last week' }], { value: 'prev', onChange: function (e) { state.compare = e.target.value; renderKpis(); } });
     state.compare = 'prev';
     page.appendChild(h('div', { class: 'dh-filter' }, h('span', { class: 'dh-ftl' }, U.ic('filter', 14), 'Scope'), U.btn('Last 7 days', { icon: 'calendar', cls: 'btn-sm', onClick: dateRange }), elkSel, grSel, cmpSel));
@@ -83,13 +83,13 @@
     /* needs attention */
     const attn = U.card({ icon: 'bell', iconKind: 'red', title: 'Needs attention', sub: 'Highest severity alerts received most recently.', actions: [U.pill('3 critical', 'red'), h('a', { class: 'small text-primary row gap-4', href: '#/app?tab=alerts' }, 'View all', U.ic('external', 12))] });
     DATA.attention.forEach(function (a) {
-      attn.body.appendChild(h('div', { class: 'attn-row', style: { cursor: 'pointer' }, onClick: function () { U.modal({ title: a.title, sub: a.src, body: h('div', { class: 'col gap-12' }, h('div', { class: 'row' }, U.statusPill(a.sev), h('span', { class: 'small muted' }, a.when)), h('p', { class: 'small' }, 'Kibana rule "' + a.src.split(' · ')[1] + ' incident" fired for ' + a.src.split(' · ')[0] + '. The alert is still in Firing state and has not been acknowledged.'), h('div', { class: 'row' }, U.btn('Acknowledge', { cls: 'btn-primary btn-sm', onClick: function () { U.toast('Alert acknowledged'); } }), U.btn('Open in Kibana', { cls: 'btn-sm', icon: 'external' }))) }); } },
+      attn.body.appendChild(h('div', { class: 'attn-row', style: { cursor: 'pointer' }, onClick: function () { U.modal({ title: a.title, sub: a.src, body: h('div', { class: 'col gap-12' }, h('div', { class: 'row' }, U.statusPill(a.sev), h('span', { class: 'small muted' }, a.when)), h('p', { class: 'small' }, 'Log Platform rule "' + a.src.split(' · ')[1] + ' incident" fired for ' + a.src.split(' · ')[0] + '. The alert is still in Firing state and has not been acknowledged.'), h('div', { class: 'row' }, U.btn('Acknowledge', { cls: 'btn-primary btn-sm', onClick: function () { U.toast('Alert acknowledged'); } }), U.btn('Open in Log Platform', { cls: 'btn-sm', icon: 'external' }))) }); } },
         U.statusPill(a.sev), h('div', null, h('div', { class: 't' }, a.title), h('div', { class: 's' }, a.src)), h('span', { class: 'time' }, a.when)));
     });
     right.appendChild(attn);
 
     /* AI assistant */
-    const aiBox = h('div', { class: 'ai-box' }, U.emptyState('bot', 'Ask about this dashboard', 'I can help with metrics, incidents, Jira issues and OCP cluster status.'));
+    const aiBox = h('div', { class: 'ai-box' }, U.emptyState('bot', 'Ask about this dashboard', 'I can help with metrics, incidents, work items and Cluster status.'));
     const aiInput = h('textarea', { class: 'textarea', placeholder: 'Ask about metrics, incidents, or services… (Enter to send)', style: { minHeight: '48px' } });
     const sendBtn = U.btn('Send', { cls: 'btn-primary', icon: 'send', disabled: true, perm: 'action:ai-assistant', onClick: function () { ask(aiInput.value); } });
     aiInput.addEventListener('input', function () { sendBtn.disabled = !aiInput.value.trim(); });
@@ -132,14 +132,14 @@
       const l = q.toLowerCase();
       if (l.indexOf('incident') >= 0 || l.indexOf('alert') >= 0) return 'There are <b>3 critical</b> and <b>4 high</b> alerts currently firing. The critical ones are all infrastructure-side (pgx · db, A490 · infra, A490 · ocp) and have been open for a long time without acknowledgement — I recommend triaging <code>pgx · db</code> first since it backs 6 services.';
       if (l.indexOf('jira') >= 0) return 'Team <b>sup_app</b> has <b>7 issues In Progress</b>, all Medium priority. Two are Partner App reviews (TKT-0013, TKT-0017) and five are corrective actions. SLA remaining ranges from 7h 10m to 23h 36m; nothing is breached.';
-      if (l.indexOf('ocp') >= 0 || l.indexOf('cluster') >= 0 || l.indexOf('node') >= 0) return 'ocp-demo-01 is healthy: <b>81 / 81 nodes Ready</b> (3 masters, 78 workers). All nodes report KubeletReady with no memory, disk or PID pressure. Worker allocatable CPU is 39.5 / 40 cores on the m1-10xlarge pool.';
+      if (l.indexOf('ocp') >= 0 || l.indexOf('cluster') >= 0 || l.indexOf('node') >= 0) return 'prod-cluster-01 is healthy: <b>81 / 81 nodes Ready</b> (3 masters, 78 workers). All nodes report KubeletReady with no memory, disk or PID pressure. Worker allocatable CPU is 39.5 / 40 cores on the m1-10xlarge pool.';
       if (l.indexOf('latency') >= 0 || l.indexOf('slow') >= 0 || l.indexOf('response') >= 0) return 'Average APM latency across 108 services is <b>429.1 ms</b>. Slowest: a430-a430-core-service (1.07 s), fap-tpay-new-a461-pay (566 ms), A425-Violation (460 ms). Service S-163 API has the highest error rate at 3.41%.';
       if (l.indexOf('health') >= 0 || l.indexOf('service') >= 0) return '<b>19 of 20</b> monitored backends are Healthy. Service S-191 V2 is still Analyzing (a processing lock is active). No degraded or unhealthy services in the last check at 8:43 AM.';
-      return 'Based on the current filters (Sep 02 – Sep 09, all services): 19 services healthy, 108 APM services averaging 429 ms, 3 critical alerts firing and 100 pending changes in the deployment center. Ask me about incidents, Jira, OCP cluster status or a specific service.';
+      return 'Based on the current filters (Sep 02 – Sep 09, all services): 19 services healthy, 108 APM services averaging 429 ms, 3 critical alerts firing and 100 pending changes in the deployment center. Ask me about incidents, Work Tracker, Cluster status or a specific service.';
     }
 
     function customize() {
-      const widgets = ['AI promo banner', 'KPI tiles', 'Service Health', 'Needs attention', 'AI Assistant', 'Deployment queue', 'OCP cluster summary', 'Jira SLA board', 'Top APM services', 'VM power state', 'Kubecost savings', 'Alerts by severity', 'Portal usage', 'A449 migration', 'Executive brief', 'Environment readiness'];
+      const widgets = ['AI promo banner', 'KPI tiles', 'Service Health', 'Needs attention', 'AI Assistant', 'Deployment queue', 'Cluster summary', 'Work-item SLA board', 'Top APM services', 'VM power state', 'Cost Engine savings', 'Alerts by severity', 'Portal usage', 'A449 migration', 'Executive brief', 'Environment readiness'];
       const list = h('div', { class: 'col gap-4' }, widgets.map(function (w, i) { return h('label', { class: 'row', style: { padding: '6px 8px', border: '1px solid var(--border)', borderRadius: '8px' } }, h('input', { class: 'checkbox', type: 'checkbox', checked: i < 11 }), h('span', { class: 'small grow' }, w), h('span', { class: 'xs muted' }, U.ic('list', 12))); }));
       U.modal({ title: 'Customize Dashboard', sub: '11 of 16 widgets enabled — drag to reorder', body: list, footer: function (close) { return [U.btn('Reset to default', { onClick: close }), U.btn('Save layout', { cls: 'btn-primary', onClick: function () { close(); U.toast('Dashboard layout saved'); } })]; } });
     }
@@ -151,7 +151,7 @@
   /* shared: per-service health dialog */
   Pages.healthDialog = function (name) {
     const hc = DATA.healthChecks.find(function (x) { return x.name.trim() === name.trim(); }) || { name: name, status: 'Healthy', summary: 'Backend service is healthy; no degradation detected.', conclusion: 'All enabled sources report healthy status.' };
-    const sources = [['Logs', 'Healthy', 'No ERROR spikes in the last 15 minutes'], ['APM', 'Healthy', 'p95 within SLO, error rate < 0.5%'], ['Grafana', hc.status === 'Analyzing' ? 'Pending' : 'Healthy', 'Upstream 5xx below threshold'], ['Database', 'Healthy', 'Connection pool 42/100, no locks']];
+    const sources = [['Logs', 'Healthy', 'No ERROR spikes in the last 15 minutes'], ['APM', 'Healthy', 'p95 within SLO, error rate < 0.5%'], ['Metrics', hc.status === 'Analyzing' ? 'Pending' : 'Healthy', 'Upstream 5xx below threshold'], ['Database', 'Healthy', 'Connection pool 42/100, no locks']];
     U.modal({ title: hc.name, sub: 'Live status · updated 8:43:42 AM', body: function (close) {
       return h('div', { class: 'col gap-12' },
         h('div', { class: 'row' }, U.statusPill(hc.status), h('span', { class: 'small muted' }, 'AI monitoring pipeline')),

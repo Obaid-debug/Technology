@@ -113,8 +113,8 @@ window.Auth = (function () {
   A.loginSSO = function (idNumber, password) {
     const id = String(idNumber || '').trim();
     const u = A.users.find(function (x) { return x.idNumber === id || x.username.toLowerCase() === id.toLowerCase(); });
-    if (!u || u.password !== password) { A.log('auth.sso', { username: id || 'unknown', text: 'Keycloak: invalid credentials' }, 'failure'); return { ok: false, error: 'Invalid username or password.' }; }
-    if (u.status !== 'Active') { A.log('auth.sso', { username: u.username, text: 'Keycloak: account disabled' }, 'failure'); return { ok: false, error: 'Account is disabled, contact your administrator.' }; }
+    if (!u || u.password !== password) { A.log('auth.sso', { username: id || 'unknown', text: 'SSO: invalid credentials' }, 'failure'); return { ok: false, error: 'Invalid username or password.' }; }
+    if (u.status !== 'Active') { A.log('auth.sso', { username: u.username, text: 'SSO: account disabled' }, 'failure'); return { ok: false, error: 'Account is disabled, contact your administrator.' }; }
     A.startSession(u, 'sso');
     return { ok: true, user: u };
   };

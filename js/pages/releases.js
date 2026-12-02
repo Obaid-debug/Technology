@@ -205,7 +205,7 @@
     function details(x) {
       const can = Auth.can('action:deploy');
       const past = x.status === 'Released' || x.status === 'Rolled back';
-      const steps = [['Pre-checks', 'Backups taken, health baseline captured, on-call informed', past || x.status === 'In progress'], ['Deploy', 'Rolling deploy through the pipeline (' + x.env + ')', past || x.status === 'In progress'], ['Smoke tests', 'Login, core journeys and API health checks', past], ['Monitor', '30 minutes of error-rate and latency watch', past], ['Close', 'Change closed in HPSM and release notes sent', past && x.status === 'Released']];
+      const steps = [['Pre-checks', 'Backups taken, health baseline captured, on-call informed', past || x.status === 'In progress'], ['Deploy', 'Rolling deploy through the pipeline (' + x.env + ')', past || x.status === 'In progress'], ['Smoke tests', 'Login, core journeys and API health checks', past], ['Monitor', '30 minutes of error-rate and latency watch', past], ['Close', 'Change closed in ITSM and release notes sent', past && x.status === 'Released']];
       U.sheet({ title: x.app + ' ' + x.version, sub: x.id + ' · ' + x.chg + ' · ' + fmt(x.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), body: function (close) {
         const act = h('div', { class: 'row wrap gap-8' });
         if (!past) {
@@ -218,7 +218,7 @@
           h('div', { class: 'row wrap gap-8' }, U.pill(TYPES[x.type].label, ''), U.pill(x.status, STATUS[x.status]), U.pill('Risk: ' + x.risk, x.risk === 'High' ? 'red' : x.risk === 'Medium' ? 'amber' : '')),
           f && x.type !== 'hotfix' ? h('div', { class: 'form-error' }, U.ic('alertcircle', 14), 'Inside the ' + f.name.toLowerCase() + '. Needs an approved exception or a new date.') : null,
           h('div', { class: 'form-grid c2' }, U.kv('Window', x.window + ' (AST)'), U.kv('Environment', x.env), U.kv('Owner', x.owner + ' · ' + x.team), U.kv('Expected downtime', x.downtime), U.kv('Change items', x.items + ' tickets'), U.kv('Rollback plan', x.type === 'major' ? 'Blue-green switch back (5 min)' : 'Redeploy previous version (3 min)')),
-          h('div', { class: 'form-grid c2' }, U.kv('Release manager', x.manager), U.kv('Approvers', x.approvers.join(', ')), U.kv('Jira epic', x.jira), U.kv('Performance test', x.perf)),
+          h('div', { class: 'form-grid c2' }, U.kv('Release manager', x.manager), U.kv('Approvers', x.approvers.join(', ')), U.kv('Epic', x.jira), U.kv('Performance test', x.perf)),
           h('div', null, h('div', { class: 'row between xs bold muted mb-8' }, h('span', null, 'AUTOMATED TESTS'), h('span', null, x.tests.total ? x.tests.passed + ' / ' + x.tests.total + ' passed' : 'Not run yet')),
             x.tests.total ? U.progress(x.tests.passed / x.tests.total * 100, x.tests.passed === x.tests.total ? 'green' : 'amber') : null),
           h('div', null, h('div', { class: 'xs bold muted mb-8' }, 'WHAT\'S IN THIS RELEASE'), h('ul', { class: 'rc-feat' }, x.features.map(function (f) { return h('li', { class: 'small' }, f); }))),
