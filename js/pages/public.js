@@ -10,8 +10,8 @@
   function openPortal(extra) { return U.btn('Open portal', { cls: 'btn-grad ' + (extra || ''), iconRight: 'arrowright', onClick: function () { App.go('#/login'); } }); }
 
   const capabilities = [
-    ['Observability', 'activity', 'Unified operational dashboard with real-time health across ELK, Grafana, OpenShift & more.'],
-    ['AI Assistant', 'sparkles', 'AI investigations & RCA across logs, metrics, traces, tickets and ELK.'],
+    ['Observability', 'activity', 'Unified operational dashboard with real-time health across logs, metrics, containers & more.'],
+    ['AI Assistant', 'sparkles', 'AI investigations & RCA across logs, metrics, traces, tickets and changes.'],
     ['ITSM', 'ticket', 'ITSM & Ticketing Center. Incidents, problems, RFCs and OCR-extracted IDs.'],
     ['Automation', 'bot', 'Help to create automation. AWX-driven runbooks and structured run summaries.'],
     ['Alerting', 'bell', 'Alerts & trends across webhooks, PostgreSQL and AI-powered trends.'],
@@ -19,7 +19,7 @@
     ['Readiness', 'shieldcheck', 'Environment readiness. Automated resource & port validation before every release.'],
     ['People', 'users', 'Service directory. Engineer availability, on-call rules and PostgreSQL sync-ed ownership.']
   ];
-  const integrations = [['ELK', '#22d3ee'], ['Grafana', '#f97316'], ['OpenShift', '#ef4444'], ['HPSM', '#f59e0b'], ['Jira', '#3b82f6'], ['Bitbucket', '#2563eb'], ['CloudBees', '#a855f7'], ['AWX / Ansible', '#ef4444'], ['ArgoCD', '#fb923c'], ['Device42', '#e2e8f0'], ['Oracle', '#dc2626'], ['PostgreSQL', '#60a5fa']];
+  const integrations = [['Log Platform', '#22d3ee'], ['Metrics Platform', '#f97316'], ['Container Platform', '#ef4444'], ['ITSM Suite', '#f59e0b'], ['Work Tracker', '#3b82f6'], ['Source Control', '#2563eb'], ['CI Server', '#a855f7'], ['Automation Engine', '#ef4444'], ['CD Pipeline', '#fb923c'], ['CMDB', '#e2e8f0'], ['Database A', '#dc2626'], ['Database B', '#60a5fa']];
 
   /* Landing page: OpsBridge, "every signal, one bridge". Hero with a live bridge
      diagram (sources -> OpsBridge -> outcomes), numbers strip, how it works,
@@ -32,7 +32,7 @@
     const pg = h('div', { class: 'ob' });
 
     /* ---------- nav + hero ---------- */
-    const sources = [['activity', 'Monitoring', 'ELK · Grafana'], ['ticket', 'Tickets', 'HPSM · Jira'], ['server', 'Infrastructure', 'VMs · OpenShift'], ['rocket', 'Releases', 'ArgoCD · CAB']];
+    const sources = [['activity', 'Monitoring', 'Logs · Metrics'], ['ticket', 'Tickets', 'ITSM · Work tracker'], ['server', 'Infrastructure', 'VMs · Containers'], ['rocket', 'Releases', 'CI/CD · CAB']];
     const outcomes = [['sparkles', 'Insights', 'AI findings'], ['wand', 'Auto-fix', 'Playbooks'], ['barchart', 'Reports', 'Exec brief']];
     const node = function (n, side) { return h('div', { class: 'ob-node ' + side }, h('span', { class: 'ic' }, U.ic(n[0], 16)), h('div', null, h('b', null, n[1]), h('small', null, n[2]))); };
     const bridgeSvg = '<svg class="ob-lines" viewBox="0 0 600 360" preserveAspectRatio="none" aria-hidden="true">' +
@@ -63,7 +63,7 @@
 
     /* ---------- how it works ---------- */
     const steps = [
-      ['link', 'Connect', 'Plug in the tools you already run: ELK, Grafana, OpenShift, HPSM, Jira, ArgoCD and the CMDB. No re-platforming.'],
+      ['link', 'Connect', 'Plug in the tools you already run: logging, metrics, container, ITSM, CI/CD and CMDB tools. No re-platforming.'],
       ['eye', 'See', 'One live view of every service, server, ticket and release, with health, owners and history side by side.'],
       ['brain', 'Understand', 'AI correlates the signals, finds the likely root cause and ranks what matters before it becomes an incident.'],
       ['wand', 'Act', 'Approved playbooks fix known problems automatically, inside guardrails, with a full audit trail and the ticket updated.']
@@ -78,9 +78,9 @@
       ['wand', 'Auto-Remediation', 'Playbooks with approvals, guardrails and run history.', ''],
       ['calendar', 'Release Calendar', 'Releases, CAB status, freeze windows and conflicts in one month view.', ''],
       ['activity', 'Observability', 'Logs, alerts, health checks and firewall events in one place.', ''],
-      ['server', 'Platform & Infrastructure', 'VMs, OpenShift, databases and Device42, with owners and lifecycle.', ''],
+      ['server', 'Platform & Infrastructure', 'VMs, containers, databases and the CMDB, with owners and lifecycle.', ''],
       ['building', 'Operations & Resilience', 'Departments, sections and teams with headcount and coverage.', ''],
-      ['ticket', 'Tickets & Services', 'HPSM and Jira in one queue, with the service directory and on-call owners.', ''],
+      ['ticket', 'Tickets & Services', 'ITSM and work-tracker tickets in one queue, with the service directory and on-call owners.', ''],
       ['crown', 'Executive brief', 'Weekly team updates and a ready-to-present slide deck.', 'wide']
     ];
     pg.appendChild(h('section', { class: 'ob-band', id: 'modules' }, h('div', { class: 'ob-wrap' },
@@ -139,12 +139,12 @@
   /* ---------- AI demo modal ---------- */
   const SCRIPT = {
     q0: 'Why did the token service latency spike at 14:02?',
-    a0: 'Root cause: <b>connection-pool saturation</b> on <code>token-service</code> (pod 3 of 4).\n\n• p95 latency 214 ms → 1.8 s between 14:02–14:11 (ELK APM)\n• Postgres <code>pg_stat_activity</code> shows 98/100 pooled connections held\n• Trigger: RFC C-48219 deployed 14:00 and lowered <code>idleTimeout</code> to 2 s\n\nRecovered at 14:11 after the pod restarted. Recommendation: raise pool size to 150 and revert <code>idleTimeout</code>.',
+    a0: 'Root cause: <b>connection-pool saturation</b> on <code>token-service</code> (pod 3 of 4).\n\n• p95 latency 214 ms → 1.8 s between 14:02–14:11 (APM)\n• Database session view shows 98/100 pooled connections held\n• Trigger: RFC C-48219 deployed 14:00 and lowered <code>idleTimeout</code> to 2 s\n\nRecovered at 14:11 after the pod restarted. Recommendation: raise pool size to 150 and revert <code>idleTimeout</code>.',
     q1: 'Any risk in tonight’s release window?',
-    a1: 'Two items to watch tonight:\n\n1. <b>CR-9931 (payments-gateway)</b> overlaps the SLA-critical 22:00 batch — suggest shifting to 23:30.\n2. <b>srv-043</b> is at 87% memory; ArgoCD sync would push it past threshold.\n\nEverything else in the window is green — 14 changes, 0 blocked dependencies.',
+    a1: 'Two items to watch tonight:\n\n1. <b>CR-9931 (payments-gateway)</b> overlaps the SLA-critical 22:00 batch — suggest shifting to 23:30.\n2. <b>srv-043</b> is at 87% memory; the next deploy sync would push it past threshold.\n\nEverything else in the window is green — 14 changes, 0 blocked dependencies.',
     q2: 'Summarise today’s incidents',
     a2: '<b>3 incidents today</b>, all mitigated:\n<table><tr><th>ID</th><th>Service</th><th>Sev</th><th>Duration</th></tr><tr><td>INC-77410</td><td>token-service</td><td>High</td><td>9 min</td></tr><tr><td>INC-77415</td><td>notification-api</td><td>Medium</td><td>22 min</td></tr><tr><td>INC-77421</td><td>reporting-batch</td><td>Low</td><td>41 min</td></tr></table>\nCommon theme: 2 of 3 followed a deployment inside business hours. First-action average: 4.2 min (SLA 15 min).',
-    generic: 'This guided demo only has scripted answers. In the portal, the assistant is grounded in your live ELK, Grafana, Jira and OpenShift data — sign in to try it on real signals.'
+    generic: 'This guided demo only has scripted answers. In the portal, the assistant is grounded in your live logs, metrics, tickets and platform data — sign in to try it on real signals.'
   };
   function openAiDemo() {
     const body = h('div', { class: 'body' });
