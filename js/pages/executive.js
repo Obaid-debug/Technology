@@ -11,7 +11,7 @@
 
   Pages['executive-management'] = function (page) {
     const holder = h('div');
-    page.appendChild(U.segTabs([{ id: 'weekly', label: 'Team Weekly Updates', icon: 'users' }, { id: 'ppt', label: 'Najm Technology Weekly Update (PPT)', icon: 'calendar' }], 'weekly', function (id) { id === 'weekly' ? weekly() : ppt(); }));
+    page.appendChild(U.segTabs([{ id: 'weekly', label: 'Team Weekly Updates', icon: 'users' }, { id: 'dr', label: 'DR Readiness & Reports', icon: 'shieldcheck' }, { id: 'ppt', label: 'Najm Technology Weekly Update (PPT)', icon: 'calendar' }], 'weekly', function (id) { id === 'weekly' ? weekly() : id === 'dr' ? drExec(holder) : ppt(); }));
     page.appendChild(holder);
     function weekly() {
       U.clear(holder);
@@ -33,9 +33,71 @@
     weekly();
   };
 
+  /* ---------- DR readiness & drill reports (executive view) ---------- */
+  function drExec(holder) {
+    U.clear(holder);
+    const D = window.DR_STATE, R = window.DR_REPORTS;
+    if (!D || !R) { holder.appendChild(U.emptyState('shieldcheck', 'DR data not loaded', 'Open Disaster Recovery once, then come back.')); return; }
+    const k = window.DR_STATS(), reps = D.drills.slice().reverse().map(R.build);
+    const cio = function (x) { return x.signers.find(function (s) { return s.role === 'CIO'; }); };
+    const waiting = reps.filter(function (x) { return !cio(x).signed; });
+    const openF = D.findings.filter(function (f) { return f.status !== 'Done'; });
+    const RES = { Pass: 'green', Partial: 'amber', Fail: 'red' };
+    const open = function (id) { D.sel = id; App.tab('dr-reports'); };
+    function signCio(x) { const c = cio(x); c.signed = true; c.when = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); U.toast('Signed ' + x.id + ' as CIO'); drExec(holder); }
+
+    holder.appendChild(U.pageHeader({ icon: 'shieldcheck', title: 'DR Readiness & Drill Reports', desc: 'Disaster recovery posture, drill results against RTO and the reports waiting for executive sign-off.', plain: true,
+      actions: [U.btn('DR Overview', { icon: 'dashboard', onClick: function () { App.tab('dr-overview'); } }), U.btn('Download board pack (CSV)', { cls: 'btn-primary', icon: 'download', onClick: function () {
+        U.download('dr-board-pack.csv', U.csv(reps.map(function (x) { const d = x.drill; return { report: x.id, date: d.date, type: d.type, scope: d.scope, rto_target: d.target === null ? '' : R.fmtMin(d.target), rto_achieved: d.achieved === null ? '' : R.fmtMin(d.achieved), result: d.result, findings: x.findings.length, cio_signed: cio(x).signed ? 'Yes' : 'No', status: R.status(x) }; })));
+      } })] }));
+    const last = reps[0], ld = last.drill;
+    holder.appendChild(h('div', { class: 'mb-16' }, U.kpis([
+      { label: 'DR readiness', value: k.score + '%', sub: k.ready + ' of ' + k.total + ' applications ready', icon: 'shieldcheck' },
+      { label: 'RTO compliance', value: k.rtoPct + '%', sub: 'RPO compliance ' + k.rpoPct + '%', icon: 'clock' },
+      { label: 'Latest drill', value: ld.result, sub: ld.id + ' · ' + ld.date, subCls: ld.result === 'Pass' ? 'text-green' : 'text-amber', icon: 'play' },
+      { label: 'Awaiting your sign-off', value: String(waiting.length), sub: waiting.length ? 'CIO approval needed' : 'All reports signed', subCls: waiting.length ? 'text-amber' : '', icon: 'pencil' },
+      { label: 'Open findings', value: String(openF.length), sub: 'From drill reports', icon: 'list' }
+    ], 5)));
+
+    /* latest report + tiers */
+    const lc = U.card({ icon: 'file', title: 'Latest drill report', sub: last.id + ' · ' + ld.type + ' · ' + ld.date, actions: [U.pill(ld.result, RES[ld.result])] });
+    lc.body.appendChild(h('div', { class: 'col gap-12' },
+      h('b', null, ld.scope),
+      h('div', { class: 'drr-kpis', style: { gridTemplateColumns: 'repeat(4,minmax(0,1fr))' } }, [['RTO target', R.fmtMin(ld.target)], ['RTO achieved', R.fmtMin(ld.achieved)], [last.restore ? 'Data sets passed' : 'Apps passed', last.apps.filter(function (a) { return a.result === 'Pass'; }).length + ' / ' + last.apps.length], ['Findings', String(last.findings.length)]].map(function (q) { return h('div', { class: 'drr-kpi' }, h('div', { class: 'xs muted' }, q[0]), h('b', null, q[1])); })),
+      h('div', { class: 'small muted', style: { lineHeight: 1.55 } }, last.lessons[0]),
+      h('div', { class: 'row gap-8 wrap' }, U.btn('Open full report', { cls: 'btn-primary', icon: 'file', onClick: function () { open(ld.id); } }), cio(last).signed ? U.pill('CIO signed ' + cio(last).when, 'green') : U.btn('Sign off as CIO', { icon: 'pencil', perm: 'action:edit-exec', onClick: function () { signCio(last); } }))));
+    const tc = U.card({ icon: 'target', title: 'Readiness by tier', sub: 'Applications ready to fail over inside target' });
+    tc.body.appendChild(h('div', { class: 'col gap-12' }, [0, 1, 2, 3].map(function (t) {
+      const a = D.apps.filter(function (x) { return x.tier === t; }), ok = a.filter(function (x) { return x.ready === 'Ready'; }).length, pct = Math.round(ok / a.length * 100);
+      return h('div', null, h('div', { class: 'row between small' }, h('span', null, 'Tier ' + t), h('b', null, ok + ' / ' + a.length)), U.progress(pct, pct < 60 ? 'amber' : pct < 85 ? '' : 'green'));
+    })));
+    holder.appendChild(h('div', { class: 'grid c2 mb-16', style: { gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)' } }, lc, tc));
+
+    /* all reports */
+    const rc = U.card({ icon: 'list', title: 'Drill reports', sub: reps.length + ' reports · ' + waiting.length + ' awaiting CIO sign-off', bodyCls: 'flush' });
+    rc.body.appendChild(U.table([
+      { key: 'id', label: 'Report', render: function (x) { return h('a', { class: 'link mono', href: '#', onClick: function (e) { e.preventDefault(); open(x.drill.id); } }, x.id); } },
+      { key: 'd', label: 'Date', render: function (x) { return x.drill.date; } },
+      { key: 't', label: 'Drill', render: function (x) { return h('div', null, h('div', { class: 'small' }, x.drill.type), h('div', { class: 'xs muted' }, x.drill.scope)); } },
+      { key: 'rto', label: 'RTO (target / achieved)', render: function (x) { const d = x.drill; return d.target === null ? h('span', { class: 'muted small' }, 'Tabletop') : h('span', { class: 'small' }, R.fmtMin(d.target) + ' / ', h('b', { class: d.achieved <= d.target ? 'text-green' : 'text-red' }, R.fmtMin(d.achieved))); } },
+      { key: 'r', label: 'Result', render: function (x) { return U.pill(x.drill.result, RES[x.drill.result]); } },
+      { key: 'f', label: 'Findings', render: function (x) { return String(x.findings.length); } },
+      { key: 's', label: 'CIO sign-off', render: function (x) { return cio(x).signed ? U.pill('Signed', 'green') : U.btn('Sign off', { cls: 'btn-sm', icon: 'pencil', perm: 'action:edit-exec', onClick: function () { signCio(x); } }); } }
+    ], reps));
+    holder.appendChild(h('div', { class: 'mb-16' }, rc));
+
+    /* risks + upcoming */
+    const risk = U.card({ icon: 'alertcircle', iconKind: 'amber', title: 'DR risks for leadership attention', sub: 'Tier 0 and Tier 1 applications not ready', bodyCls: 'flush' });
+    risk.body.appendChild(U.table([{ key: 'name', label: 'Application', render: function (a) { return h('b', { class: 'small' }, a.name); } }, { key: 'tier', label: 'Tier', render: function (a) { return 'Tier ' + a.tier; } }, { key: 'issue', label: 'Issue', render: function (a) { return h('span', { class: 'small muted' }, a.issue); } }, { key: 'owner', label: 'Owner', render: function (a) { return h('span', { class: 'xs muted' }, a.owner); } }],
+      D.apps.filter(function (a) { return a.ready !== 'Ready' && a.tier <= 1; })));
+    const up = U.card({ icon: 'calendar', title: 'Upcoming drills' });
+    up.body.appendChild(h('div', { class: 'col gap-8' }, D.upcoming.slice(0, 4).map(function (d) { return h('div', { class: 'row between', style: { padding: '6px 0', borderBottom: '1px solid var(--border-2)' } }, h('div', null, h('b', { class: 'small' }, d.date + ' · ' + d.type), h('div', { class: 'xs muted' }, d.scope)), U.pill(d.result, 'blue')); })));
+    holder.appendChild(h('div', { class: 'grid c2', style: { gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)' } }, risk, up));
+  }
+
   /* ---------- Slide deck ---------- */
   function deck(root) {
-    const slides = [{ type: 'title' }].concat(DATA.execTeams.map(function (t) { return { type: 'team', team: t }; })).concat([{ type: 'highlights' }, { type: 'next' }]);
+    const slides = [{ type: 'title' }].concat(DATA.execTeams.map(function (t) { return { type: 'team', team: t }; })).concat(window.DR_STATE ? [{ type: 'dr' }] : []).concat([{ type: 'highlights' }, { type: 'next' }]);
     let idx = 0, playing = false, timer = null, remaining = 300, tick = null;
     const badge = U.pill('Slide 1 / ' + slides.length, 'solid-indigo');
     const timerLbl = h('span', { class: 'mono small' }, '05:00');
@@ -64,6 +126,15 @@
           h('div', { class: 'team-head', style: { marginTop: '8px' } }, h('div', { class: 'ti' }, U.ic(t.icon, 20)), h('div', null, h('h2', null, t.name), h('div', { class: 'tag' }, t.tag)), h('div', { class: 'upd' }, 'UPDATED BY', h('b', null, t.by), t.when)),
           h('div', { class: 'stats' }, h('div', { class: 'stat' }, U.ic('activity', 14), h('b', null, String(st.a)), h('span', null, 'ACTIVITIES')), h('div', { class: 'stat' }, U.ic('trending', 14), h('b', null, String(st.p)), h('span', null, 'PROJECTS')), h('div', { class: 'stat' }, U.ic('alert', 14, 'text-red'), h('b', null, String(st.i)), h('span', null, 'ISSUES'))),
           h('div', { class: 'lists' }, listBox('ACTIVITIES', t.activities, 'activity'), listBox('PROJECTS', t.projects, 'trending'), h('div', { class: 'lst', style: { gridColumn: '1 / -1', maxHeight: '110px' } }, h('h4', null, U.ic('alert', 12), 'ISSUES (' + t.issues.length + ')'), h('div', { class: 'grid c2', style: { gap: '5px' } }, items(t.issues).map(itemRow)))));
+      } else if (s.type === 'dr') {
+        const D = window.DR_STATE, k = window.DR_STATS(), R = window.DR_REPORTS, last = D.drills[D.drills.length - 1];
+        const res = { Pass: 'DONE', Partial: 'HOLD', Fail: 'BLOCK' };
+        slide.append(h('span', { class: 'pill', style: { alignSelf: 'flex-start', marginTop: '30px', background: 'rgba(255,255,255,.1)', color: '#cbd5e1', fontSize: '9px', letterSpacing: '.14em' } }, '✦ DISASTER RECOVERY · DRILL REPORTS'),
+          h('h2', { style: { fontSize: '30px', marginTop: '8px' } }, 'DR readiness and drill results'),
+          h('div', { class: 'stats' }, h('div', { class: 'stat' }, U.ic('shieldcheck', 14), h('b', null, k.score + '%'), h('span', null, 'DR READINESS')), h('div', { class: 'stat' }, U.ic('clock', 14), h('b', null, k.rtoPct + '%'), h('span', null, 'RTO COMPLIANCE')), h('div', { class: 'stat' }, U.ic('alert', 14, 'text-red'), h('b', null, String(k.atRisk + k.notReady)), h('span', null, 'APPS AT RISK'))),
+          h('div', { class: 'lists' },
+            h('div', { class: 'lst' }, h('h4', null, U.ic('file', 12), 'LATEST DRILL REPORTS'), items(D.drills.slice(-4).reverse().map(function (d) { return [d.id + ' · ' + d.type + ' · ' + d.scope, res[d.result] || 'DONE', null, d.date + (d.target ? ' · RTO ' + R.fmtMin(d.achieved) + ' vs ' + R.fmtMin(d.target) : ' · tabletop') + ' · ' + d.result]; })).map(itemRow)),
+            h('div', { class: 'lst' }, h('h4', null, U.ic('alert', 12), 'TOP DR RISKS'), items(D.apps.filter(function (a) { return a.ready !== 'Ready' && a.tier <= 1; }).slice(0, 4).map(function (a) { return [a.name + ' (Tier ' + a.tier + ')', a.ready === 'Not ready' ? 'BLOCK' : 'HOLD', null, a.issue]; })).map(itemRow))));
       } else if (s.type === 'highlights') {
         slide.append(h('h2', { style: { fontSize: '30px' } }, 'Cross-team highlights'), h('div', { class: 'lists', style: { gridTemplateColumns: '1fr 1fr 1fr' } },
           h('div', { class: 'lst' }, h('h4', null, '✅ DELIVERED'), items([['Partner database migration – group 3', 'DONE', 100, 'Third group completed'], ['Cluster worker expansion', 'DONE', 100, '6 new workers'], ['SMS provider failover', 'DONE', 100, 'OTP resilience'], ['Build agent upgrade', 'DONE', 100, '14 agents']]).map(itemRow)),

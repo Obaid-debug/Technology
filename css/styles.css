@@ -1953,3 +1953,7 @@ body { background: var(--bg); -webkit-font-smoothing: antialiased; }
   .drr-doc { box-shadow: none !important; border: 0 !important; animation: none !important; }
   .drr-doc * { animation: none !important; }
 }
+
+/* GM deck: headings readable on the dark slide, clear of the timer */
+.deck .slide h2 { color: #f4f7f5; }
+.deck .slide > h2:first-child { margin-top: 34px; }

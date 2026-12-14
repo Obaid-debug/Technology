@@ -205,3 +205,4 @@ Under **Operations › Disaster Recovery** (all data is mock):
 - **Replication & Backups**: replication links with lag and throughput, backup jobs with retention, immutability and restore tests.
 - **DR Drills**: RTO achieved vs target, drill calendar and history, findings tracked to closure, scheduling, and a failover simulation that records its result.
 - **Drill Reports**: a formal report per drill with executive summary, planned vs actual failover timeline, application results against RTO / RPO, findings, lessons learned and sign-off; print to PDF, download as text or export all as CSV.
+- **Executive view**: *Executives › Executive Management › DR Readiness & Reports* shows DR posture, the latest drill report, every report with CIO sign-off, leadership risks and upcoming drills, plus a board-pack CSV. The GM Slide Deck has a *DR readiness and drill results* slide.

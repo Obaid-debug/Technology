@@ -76,6 +76,7 @@
     ST.reports[d.id] = rep; return rep;
   }
   function status(rep) { return rep.signers.every(function (s) { return s.signed; }) ? 'Final' : 'Awaiting sign-off'; }
+  window.DR_REPORTS = { build: build, status: status, fmtMin: fmtMin };
 
   /* ---------- page ---------- */
   Pages['dr-reports'] = function (page) {
