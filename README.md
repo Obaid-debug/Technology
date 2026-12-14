@@ -195,3 +195,12 @@ Both pages are under **AI & Automations** (`js/pages/insights.js`, mock data, ke
 - **Release details:** window, owner, downtime, rollback plan, release steps, and Approve (CAB), Reschedule and Cancel.
 - **Schedule release:** warns about freezes, Fridays and clashes. Major releases and freeze exceptions go to CAB. Scheduling needs the `action:deploy` permission.
 
+
+## Disaster Recovery
+
+Under **Operations › Disaster Recovery** (all data is mock):
+
+- **DR Overview**: readiness score, RTO / RPO compliance, primary and DR site status, readiness by tier, top DR risks, upcoming drills and open findings. *Declare DR event* runs a simulated failover.
+- **DR Plans**: every application's tier, DR strategy, RTO / RPO targets against the last test, and a step-by-step failover runbook (downloadable).
+- **Replication & Backups**: replication links with lag and throughput, backup jobs with retention, immutability and restore tests.
+- **DR Drills**: RTO achieved vs target, drill calendar and history, findings tracked to closure, scheduling, and a failover simulation that records its result.

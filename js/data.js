@@ -53,6 +53,11 @@ window.DATA = (function () {
       { id: 'automation-dependency', label: 'Dependency Ref', icon: 'book' },
       { id: 'reports', label: 'Reports', icon: 'barchart' } ] },
     { id: 'executive', label: 'Executives', icon: 'crown', children: [ { id: 'executive-management', label: 'Executive Management', icon: 'briefcase' } ] },
+    { id: 'disaster-recovery', label: 'Disaster Recovery', icon: 'shieldcheck', children: [
+      { id: 'dr-overview', label: 'DR Overview', icon: 'dashboard' },
+      { id: 'dr-plans', label: 'DR Plans', icon: 'book' },
+      { id: 'dr-replication', label: 'Replication & Backups', icon: 'refresh' },
+      { id: 'dr-drills', label: 'DR Drills', icon: 'play' } ] },
     { id: 'ops-resilience', label: 'Operations & Resilience', icon: 'building', children: [
       { id: 'ops-overview', label: 'Division Overview', icon: 'dashboard' },
       { id: 'dept-it-operations', label: 'IT Operations', icon: 'server' },

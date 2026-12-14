@@ -1913,3 +1913,8 @@ body { background: var(--bg); -webkit-font-smoothing: antialiased; }
 /* empty states */
 .empty .icon-tile { width: 48px; height: 48px; border-radius: 14px; }
 .empty .t { font-size: 15px; } .empty .d { font-size: 13.5px; }
+
+/* ---------- Disaster Recovery ---------- */
+.btn.btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.btn-danger:hover { filter: brightness(.94); }
+:root[data-theme="dark"] .btn.btn-danger { color: #19191a; }

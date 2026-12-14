@@ -179,7 +179,7 @@
     const items = [];
     items.push({ group: 'Pages', label: 'Dashboard', hint: 'Overview', icon: 'dashboard', run: function () { App.tab('dashboard'); } });
     DATA.nav.forEach(function (g) { if (!Auth.canGroup(g.id)) return; (g.children || []).forEach(function (c) { items.push({ group: 'Pages', label: c.label, hint: g.label, icon: c.icon || g.icon, run: function () { if (c.href) App.go(c.href); else App.tab(c.id); } }); }); });
-    [['Schedule a release', 'Release Calendar', 'calendar', 'release-calendar'], ['New auto-remediation playbook', 'Auto-Remediation', 'wand', 'auto-remediation'], ['Review open insights', 'Insights', 'sparkles', 'ops-insights']].forEach(function (a) { items.push({ group: 'Actions', label: a[0], hint: a[1], icon: a[2], run: function () { App.tab(a[3]); } }); });
+    [['Schedule a release', 'Release Calendar', 'calendar', 'release-calendar'], ['Run a DR failover simulation', 'DR Drills', 'play', 'dr-drills'], ['New auto-remediation playbook', 'Auto-Remediation', 'wand', 'auto-remediation'], ['Review open insights', 'Insights', 'sparkles', 'ops-insights']].forEach(function (a) { items.push({ group: 'Actions', label: a[0], hint: a[1], icon: a[2], run: function () { App.tab(a[3]); } }); });
     items.push({ group: 'Actions', label: 'Switch light / dark theme', hint: 'Appearance', icon: 'moon', run: function () { App.setTheme(App.theme() === 'dark' ? 'light' : 'dark'); render(); } });
     items.push({ group: 'Actions', label: 'Sign out', hint: 'Account', icon: 'logout', run: function () { App.logout('user action'); } });
     const input = h('input', { class: 'cmdk-in', placeholder: 'Type a page or an action…', autocomplete: 'off' });
@@ -239,7 +239,7 @@
 
   /* Sidebar: search on top, menu grouped into labelled sections with icon
      tiles and live badges, and a pinned user card at the bottom. */
-  const NAV_SECTIONS = [['Operations', ['ops-resilience', 'observability', 'business-operations']], ['Platform', ['platform-infra', 'service-catalog', 'finops', 'delivery']], ['Service & AI', ['tickets', 'ai-automations']], ['Management', ['executive', 'administration']]];
+  const NAV_SECTIONS = [['Operations', ['ops-resilience', 'observability', 'disaster-recovery', 'business-operations']], ['Platform', ['platform-infra', 'service-catalog', 'finops', 'delivery']], ['Service & AI', ['tickets', 'ai-automations']], ['Management', ['executive', 'administration']]];
   function navBadges() {
     const R = window.REMEDIATION_STATE, out = {};
     if (R) {
@@ -248,6 +248,8 @@
       if (R.approvals.length) out['auto-remediation'] = [String(R.approvals.length), 'amber'];
     }
     out['release-calendar'] = ['New', 'mint'];
+    if (window.DR_STATS) { const d = window.DR_STATS(), n = d.atRisk + d.notReady; if (n) { out['dr-overview'] = [String(n), 'amber']; out['disaster-recovery'] = [String(n), 'amber']; } }
+    else out['dr-overview'] = ['New', 'mint'];
     return out;
   }
   function sidebar(active, lookupSlug) {
