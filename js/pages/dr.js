@@ -111,7 +111,7 @@
     page.appendChild(U.pageHeader({ icon: icon, label: 'Disaster Recovery', title: title, desc: desc, actions: actions }));
   }
   function nav(cur) {
-    const tabs = [['dr-overview', 'Overview', 'dashboard'], ['dr-plans', 'DR Plans', 'book'], ['dr-replication', 'Replication & Backups', 'refresh'], ['dr-drills', 'DR Drills', 'play']];
+    const tabs = [['dr-overview', 'Overview', 'dashboard'], ['dr-plans', 'DR Plans', 'book'], ['dr-replication', 'Replication & Backups', 'refresh'], ['dr-drills', 'DR Drills', 'play'], ['dr-reports', 'Drill Reports', 'file']];
     return U.segTabs(tabs.map(function (t) { return { id: t[0], label: t[1], icon: t[2] }; }), cur, function (id) { go(id); }, { cls: 'mb-16' });
   }
   function lagTxt(s) { if (s === null || s === undefined) return '—'; if (s < 60) return s + ' s'; if (s < 3600) return Math.round(s / 60) + ' min'; if (s < 86400) return Math.round(s / 3600) + ' h'; return Math.round(s / 86400) + ' d'; }
@@ -322,7 +322,7 @@
         const rec = { id: 'DRL-' + (150 + ST.drills.length), date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), type: real ? 'DR event' : 'Partial failover', scope: scope, target: 15, achieved: min, result: ok ? 'Pass' : 'Partial', findings: 0, lead: (Auth.user() || {}).username || 'user01' };
         ST.drills.push(rec);
         list.appendChild(h('div', { class: 'ins-fix' }, h('div', { class: 'small' }, 'Recovered in ' + min + ' min against a 15 min RTO. Recorded as ' + rec.id + ' in the drill history.')));
-        list.appendChild(h('div', { class: 'row' }, U.btn('View drill history', { cls: 'btn-primary', icon: 'history', onClick: function () { closeSheet(); go('dr-drills'); } })));
+        list.appendChild(h('div', { class: 'row' }, U.btn('Open report', { cls: 'btn-primary', icon: 'file', onClick: function () { closeSheet(); ST.sel = rec.id; go('dr-reports'); } }), U.btn('View drill history', { icon: 'history', onClick: function () { closeSheet(); go('dr-drills'); } })));
         return;
       }
       U.clear(rows[i].ico).appendChild(U.ic('loader', 14, 'spin'));
@@ -359,14 +359,15 @@
 
     const hist = U.card({ icon: 'history', title: 'Drill history', bodyCls: 'flush' });
     hist.body.appendChild(U.table([
-      { key: 'id', label: 'Drill', render: function (d) { return h('span', { class: 'mono' }, d.id); } },
+      { key: 'id', label: 'Drill', render: function (d) { return h('a', { class: 'link mono', href: '#', title: 'Open the drill report', onClick: function (e) { e.preventDefault(); ST.sel = d.id; go('dr-reports'); } }, d.id); } },
       { key: 'date', label: 'Date' },
       { key: 'type', label: 'Type' },
       { key: 'scope', label: 'Scope', render: function (d) { return h('span', { class: 'small' }, d.scope); } },
       { key: 'achieved', label: 'RTO (target / achieved)', render: function (d) { return d.target === null ? h('span', { class: 'muted small' }, 'Tabletop') : h('div', { class: 'row gap-8 small' }, h('span', { class: 'muted' }, fmtMin(d.target) + ' /'), vsTarget(d.achieved, d.target)); } },
       { key: 'findings', label: 'Findings' },
       { key: 'lead', label: 'Lead', render: function (d) { return h('span', { class: 'small muted' }, d.lead); } },
-      { key: 'result', label: 'Result', render: function (d) { return U.pill(d.result, RESULT[d.result]); } }
+      { key: 'result', label: 'Result', render: function (d) { return U.pill(d.result, RESULT[d.result]); } },
+      { key: 'r', label: '', render: function (d) { return U.btn('Report', { cls: 'btn-sm btn-ghost', icon: 'file', onClick: function () { ST.sel = d.id; go('dr-reports'); } }); } }
     ], D.slice().reverse()));
     page.appendChild(h('div', { class: 'mb-16' }, hist));
 

@@ -1918,3 +1918,38 @@ body { background: var(--bg); -webkit-font-smoothing: antialiased; }
 .btn.btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
 .btn.btn-danger:hover { filter: brightness(.94); }
 :root[data-theme="dark"] .btn.btn-danger { color: #19191a; }
+
+/* ---------- DR drill reports ---------- */
+.drr-grid { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: start; }
+.drr-list { display: flex; flex-direction: column; max-height: 1100px; overflow: auto; border-top: 1px solid var(--border-2); }
+.drr-item { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-bottom: 1px solid var(--border-2); border-left: 3px solid transparent; transition: background .15s; }
+.drr-item:hover { background: var(--hover); }
+.drr-item.active { background: var(--primary-50); border-left-color: var(--primary); }
+.drr-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--border-2); }
+.drr-head h2 { margin: 4px 0; font-size: 22px; line-height: 1.25; }
+.drr-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
+.drr-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.drr-kpi { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); display: flex; flex-direction: column; gap: 4px; }
+.drr-kpi b { font-size: 18px; }
+.drr-sec { display: flex; flex-direction: column; gap: 10px; }
+.drr-sec-h { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--primary); }
+.drr-gantt { display: flex; flex-direction: column; gap: 6px; }
+.drr-g-row { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 12px; align-items: center; }
+.drr-g-track { position: relative; height: 22px; background: var(--surface-2); border-radius: 6px; }
+.drr-g-track i { position: absolute; display: block; border-radius: 4px; }
+.drr-g-track i.p { top: 2px; height: 8px; background: var(--primary-100); }
+.drr-g-track i.a { bottom: 2px; height: 8px; background: #5dc08d; }
+.drr-g-track i.a.late { background: #d15d5d; }
+.drr-sign { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.drr-sign-c { padding: 12px 14px; border: 1px dashed var(--border); border-radius: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.drr-doc .mono { white-space: nowrap; }
+.drr-actions { padding-top: 12px; border-top: 1px solid var(--border-2); }
+@media (max-width: 1100px) { .drr-grid { grid-template-columns: minmax(0, 1fr); } .drr-list { max-height: 320px; } .drr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .drr-sign { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .drr-g-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+@media print {
+  .topbar, .sidebar, .main > :not(.page), .page > :not(.drr-grid), .drr-grid > .card:first-child, .drr-actions, .drr-sign-c .btn, .footer { display: none !important; }
+  html, body, .shell, .body, .main, .page { background: #fff !important; height: auto !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+  .drr-grid { display: block !important; }
+  .drr-doc { box-shadow: none !important; border: 0 !important; animation: none !important; }
+  .drr-doc * { animation: none !important; }
+}

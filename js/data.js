@@ -57,7 +57,8 @@ window.DATA = (function () {
       { id: 'dr-overview', label: 'DR Overview', icon: 'dashboard' },
       { id: 'dr-plans', label: 'DR Plans', icon: 'book' },
       { id: 'dr-replication', label: 'Replication & Backups', icon: 'refresh' },
-      { id: 'dr-drills', label: 'DR Drills', icon: 'play' } ] },
+      { id: 'dr-drills', label: 'DR Drills', icon: 'play' },
+      { id: 'dr-reports', label: 'Drill Reports', icon: 'file' } ] },
     { id: 'ops-resilience', label: 'Operations & Resilience', icon: 'building', children: [
       { id: 'ops-overview', label: 'Division Overview', icon: 'dashboard' },
       { id: 'dept-it-operations', label: 'IT Operations', icon: 'server' },
